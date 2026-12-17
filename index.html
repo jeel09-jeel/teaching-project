@@ -67,6 +67,20 @@ label{display:block;font-size:13px;font-weight:600;color:var(--text2);margin-bot
 .hero .sub{font-size:16.5px;color:var(--text2);line-height:1.65;margin:18px 0 28px;max-width:480px}
 .hero-ctas{display:flex;gap:10px;flex-wrap:wrap}
 .hero-note{margin-top:16px;font-size:13px;color:var(--muted)}
+.class-panel{background:var(--surface);border:1px solid var(--border-d);border-radius:12px;overflow:hidden}
+.class-panel-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 20px;border-bottom:1px solid var(--border)}
+.class-panel-head b{font-size:15px}
+.class-panel-head span{font-size:12.5px;color:var(--muted)}
+.panel-lessons{padding:8px 12px}
+.panel-lesson{display:flex;align-items:center;gap:12px;padding:11px 8px;border-bottom:1px solid var(--border);font-size:14px}
+.panel-lesson:last-child{border-bottom:0}
+.panel-lesson .num{width:26px;height:26px;flex:none;border-radius:6px;background:var(--blue-50);color:var(--blue-d);font-weight:700;font-size:12.5px;display:grid;place-items:center}
+.panel-lesson b{font-weight:600;margin-right:auto}
+.panel-lesson span{font-size:12.5px;color:var(--muted)}
+.panel-foot{display:grid;grid-template-columns:repeat(3,1fr);border-top:1px solid var(--border);background:var(--bg)}
+.panel-foot a{padding:14px 16px;font-size:13.5px;font-weight:600;color:var(--blue-d);text-align:center}
+.panel-foot a + a{border-left:1px solid var(--border)}
+.panel-foot a:hover{background:var(--blue-50);text-decoration:none}
 .section{padding:56px 0;border-top:1px solid var(--border)}
 .section h2{font-size:27px;font-weight:700}
 .section .lede{color:var(--text2);font-size:15.5px;margin:10px 0 32px;max-width:620px;line-height:1.65}
@@ -515,16 +529,22 @@ async function viewLanding(app){
       <div>
         <span class="badge">Daily code class</span>
         <h1 style="margin-top:16px">Code every day,<br>with live output.</h1>
-        <p class="sub">The teacher's daily lesson is here with code and output side by side.
-        Students push their practicals to GitHub, and the teacher checks them here
-        and gives marks and remarks. Everything in one place, no files to send around.</p>
+        <p class="sub">Daily lessons, practicals, marks and teacher feedback — one place for the
+        whole class. Students and teachers sign in to their portal to see lesson code
+        and live output.</p>
         <div class="hero-ctas">
-          <a class="btn lg" href="#/student/lessons">View lessons</a>
+          <a class="btn lg" href="#/student">Student sign in</a>
           <a class="btn ghost lg" href="#how">How it works</a>
         </div>
-        <p class="hero-note">Code comes live from GitHub — the teacher pushes, the lesson appears here.</p>
+        <p class="hero-note">Lessons come live from GitHub — the teacher pushes, the lesson appears in the portals.</p>
       </div>
-      <div id="heroPreview">${skel(1)}</div>
+      <div class="class-panel">
+        <div class="class-panel-head"><b>This class</b><span id="panelCount">Loading lessons…</span></div>
+        <div class="panel-lessons" id="panelLessons">${skel(3)}</div>
+        <div class="panel-foot">
+          <a href="#/student">Student portal</a><a href="#/teacher">Teacher portal</a><a href="#/admin">Admin panel</a>
+        </div>
+      </div>
     </section>
 
     <section class="section" id="how">
@@ -569,8 +589,8 @@ async function viewLanding(app){
 
     <section class="section" id="lessons-sec">
       <h2>Current lessons</h2>
-      <p class="lede">This list comes live from the class repo. Click any lesson —
-      its code and output open in the student portal.</p>
+      <p class="lede">This list comes live from the class repo. Lesson code and live output
+      are inside the student and teacher portals — sign in to open a lesson.</p>
       <div id="landingLessons">${skel(4)}</div>
     </section>
     <footer class="lfooter">
@@ -580,21 +600,26 @@ async function viewLanding(app){
   </div>`;
   try{
     const list = await loadLessons();
-    const preview = $('#heroPreview');
-    if(preview && list.length) mountWorkspace(preview, {repo: CONFIG.repo, item: list[0]});
+    const panel = $('#panelLessons'), count = $('#panelCount');
+    if(count) count.textContent = list.length + (list.length === 1 ? ' lesson' : ' lessons');
+    if(panel) panel.innerHTML = list.length ? list.slice(0,5).map((l,i) => `
+      <div class="panel-lesson"><span class="num">${i+1}</span><b>${esc(pretty(l.name))}</b>
+      <span>Lesson ${i+1}</span></div>`).join('')
+      + (list.length > 5 ? `<div class="panel-lesson"><span class="num">…</span><b>${list.length - 5} more lessons</b><span>in the portals</span></div>` : '')
+      : `<div class="empty"><b>No lessons yet</b>When the teacher pushes the first lesson, it will appear here.</div>`;
     const box = $('#landingLessons');
     if(box) box.innerHTML = list.length ? `<div class="cards">${list.map((l,i) => `
-      <button class="card" onclick="location.hash='#/student/lesson/${i}'">
+      <button class="card" onclick="location.hash='#/student'">
         <span class="tag">Lesson ${i+1}</span><b>${esc(pretty(l.name))}</b>
-        <span class="path mono">${esc(l.path)}</span><div class="go">Code + live output →</div>
+        <div class="go">Open in student portal →</div>
       </button>`).join('')}</div>`
       : `<div class="empty"><b>No lessons yet</b>When the teacher pushes the first lesson, it will appear here.</div>`;
   }catch(e){
     const box = $('#landingLessons');
     if(box) box.innerHTML = `<div class="empty"><b>Lessons could not be loaded</b>${esc(e.message)}
       <br><button class="btn" onclick="lessons=null;render()">Try again</button></div>`;
-    const preview = $('#heroPreview');
-    if(preview) preview.innerHTML = `<div class="empty"><b>Preview could not be loaded</b>${esc(e.message)}</div>`;
+    const panel = $('#panelLessons');
+    if(panel) panel.innerHTML = `<div class="empty"><b>Lessons could not be loaded</b>Sign in to a portal to continue.</div>`;
   }
 }
 
