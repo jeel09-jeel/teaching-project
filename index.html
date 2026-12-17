@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="description" content="Daily coding class — lessons with live output, student practicals, teacher evaluation.">
+<meta name="description" content="Daily coding class platform — lessons, practical submissions, teacher feedback and progress tracking for students, teachers and admin.">
 <title>Teaching Project — Daily Code Class</title>
 <style>
 :root{
@@ -67,20 +67,27 @@ label{display:block;font-size:13px;font-weight:600;color:var(--text2);margin-bot
 .hero .sub{font-size:16.5px;color:var(--text2);line-height:1.65;margin:18px 0 28px;max-width:480px}
 .hero-ctas{display:flex;gap:10px;flex-wrap:wrap}
 .hero-note{margin-top:16px;font-size:13px;color:var(--muted)}
-.class-panel{background:var(--surface);border:1px solid var(--border-d);border-radius:12px;overflow:hidden}
-.class-panel-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 20px;border-bottom:1px solid var(--border)}
-.class-panel-head b{font-size:15px}
-.class-panel-head span{font-size:12.5px;color:var(--muted)}
-.panel-lessons{padding:8px 12px}
-.panel-lesson{display:flex;align-items:center;gap:12px;padding:11px 8px;border-bottom:1px solid var(--border);font-size:14px}
-.panel-lesson:last-child{border-bottom:0}
-.panel-lesson .num{width:26px;height:26px;flex:none;border-radius:6px;background:var(--blue-50);color:var(--blue-d);font-weight:700;font-size:12.5px;display:grid;place-items:center}
-.panel-lesson b{font-weight:600;margin-right:auto}
-.panel-lesson span{font-size:12.5px;color:var(--muted)}
+.feature-panel{background:var(--surface);border:1px solid var(--border-d);border-radius:12px;overflow:hidden}
+.feature-panel-head{padding:16px 20px;border-bottom:1px solid var(--border)}
+.feature-panel-head b{font-size:15px}
+.feature-panel-head p{margin:3px 0 0;font-size:13px;color:var(--text2)}
+.feature-list{padding:8px 12px}
+.feature-row{display:flex;gap:13px;padding:13px 8px;border-bottom:1px solid var(--border)}
+.feature-row:last-child{border-bottom:0}
+.feature-row .fi{width:34px;height:34px;flex:none;border-radius:8px;background:var(--blue-50);color:var(--blue-d);display:grid;place-items:center}
+.feature-row b{font-size:14px;display:block;margin-bottom:2px}
+.feature-row p{margin:0;font-size:13px;color:var(--text2);line-height:1.55}
 .panel-foot{display:grid;grid-template-columns:repeat(3,1fr);border-top:1px solid var(--border);background:var(--bg)}
 .panel-foot a{padding:14px 16px;font-size:13.5px;font-weight:600;color:var(--blue-d);text-align:center}
 .panel-foot a + a{border-left:1px solid var(--border)}
 .panel-foot a:hover{background:var(--blue-50);text-decoration:none}
+.features{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.feature{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:22px}
+.feature .fi{width:38px;height:38px;border-radius:9px;background:var(--blue-50);color:var(--blue-d);display:grid;place-items:center;margin-bottom:14px}
+.feature h3{font-size:15.5px;margin-bottom:7px}
+.feature p{margin:0;color:var(--text2);font-size:13.5px;line-height:1.65}
+@media(max-width:1020px){.features{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:640px){.features{grid-template-columns:1fr}}
 .section{padding:56px 0;border-top:1px solid var(--border)}
 .section h2{font-size:27px;font-weight:700}
 .section .lede{color:var(--text2);font-size:15.5px;margin:10px 0 32px;max-width:620px;line-height:1.65}
@@ -510,12 +517,17 @@ const ICON = {
 </script>
 <script>
 /* ================= LANDING ================= */
-async function viewLanding(app){
+function viewLanding(app){
+  const feat = (icon, title, text) => `
+    <div class="feature"><div class="fi">${ICON[icon] || ''}</div><h3>${title}</h3><p>${text}</p></div>`;
+  const row = (icon, title, text) => `
+    <div class="feature-row"><div class="fi">${ICON[icon] || ''}</div>
+    <div><b>${title}</b><p>${text}</p></div></div>`;
   app.innerHTML = `
   <header class="lnav"><div class="lnav-in">
     <a class="brand" href="#/"><span class="logo">&lt;/&gt;</span>Teaching Project</a>
     <nav class="lnav-links">
-      <a href="#lessons-sec">Lessons</a><a href="#how">How it works</a><a href="#portals">Portals</a>
+      <a href="#features">Features</a><a href="#how">How it works</a><a href="#portals">Portals</a>
     </nav>
     <div class="signin-group">
       <a class="btn ghost sm" href="#/student">Student</a>
@@ -527,100 +539,90 @@ async function viewLanding(app){
     ${msgHtml()}
     <section class="hero">
       <div>
-        <span class="badge">Daily code class</span>
-        <h1 style="margin-top:16px">Code every day,<br>with live output.</h1>
-        <p class="sub">Daily lessons, practicals, marks and teacher feedback — one place for the
-        whole class. Students and teachers sign in to their portal to see lesson code
-        and live output.</p>
+        <span class="badge">Daily coding class</span>
+        <h1 style="margin-top:16px">One platform for<br>the whole class.</h1>
+        <p class="sub">Daily lessons, practical submissions, teacher feedback, marks and
+        progress tracking — organised in separate portals for students, teachers and admin,
+        all connected to the same class data.</p>
         <div class="hero-ctas">
           <a class="btn lg" href="#/student">Student sign in</a>
-          <a class="btn ghost lg" href="#how">How it works</a>
+          <a class="btn ghost lg" href="#features">See features</a>
         </div>
-        <p class="hero-note">Lessons come live from GitHub — the teacher pushes, the lesson appears in the portals.</p>
+        <p class="hero-note">Sign in to your portal to access your class workspace.</p>
       </div>
-      <div class="class-panel">
-        <div class="class-panel-head"><b>This class</b><span id="panelCount">Loading lessons…</span></div>
-        <div class="panel-lessons" id="panelLessons">${skel(3)}</div>
+      <div class="feature-panel">
+        <div class="feature-panel-head"><b>What the platform does</b>
+          <p>Everything a daily coding class needs, in one place.</p></div>
+        <div class="feature-list">
+          ${row('book', 'Daily lessons', 'A new lesson for every class day, organised in order so students always know what to study next.')}
+          ${row('send', 'Practical submissions', 'Students submit their daily practical work through GitHub — no files moving around on chat apps.')}
+          ${row('check', 'Feedback and marks', 'Teachers review every submission and record marks, status and remarks that students can see in their portal.')}
+          ${row('grid', 'Progress tracking', 'Completed lessons, submitted practicals and marks stay visible, so progress is clear at a glance.')}
+        </div>
         <div class="panel-foot">
           <a href="#/student">Student portal</a><a href="#/teacher">Teacher portal</a><a href="#/admin">Admin panel</a>
         </div>
       </div>
     </section>
 
+    <section class="section" id="features">
+      <h2>Features</h2>
+      <p class="lede">Built around how a coding class actually runs day to day — teaching,
+      practice, checking and feedback, without scattered files or manual registers.</p>
+      <div class="features">
+        ${feat('book', 'Daily lessons', 'Each day\'s lesson is published to the class and appears in the student and teacher portals in sequence, so the whole class stays on the same topic.')}
+        ${feat('send', 'Practical submissions', 'Students connect their own GitHub repository and submit the day\'s practical from their portal. Submissions are organised per student for easy checking.')}
+        ${feat('check', 'Teacher feedback & marks', 'The teacher opens each student\'s submission, gives marks out of ten, sets a status and writes remarks. Feedback reaches the student in their portal.')}
+        ${feat('grid', 'Progress tracking', 'Lessons completed, practicals submitted and marks received are tracked for every student, making it easy to see who is keeping up and who needs help.')}
+        ${feat('users', 'Three connected portals', 'Students, teachers and admin each get a portal designed for their work, and all three share the same class data — updates appear everywhere.')}
+        ${feat('inbox', 'GitHub-based workflow', 'Lessons and practicals live on GitHub, the same place students will use in real development work. Pushing new work updates the class automatically.')}
+      </div>
+    </section>
+
     <section class="section" id="how">
       <h2>How it works</h2>
-      <p class="lede">The whole class flow takes four steps. No files floating around on WhatsApp —
-      everyone's code lives on GitHub and shows up live here.</p>
+      <p class="lede">The whole class flow takes four steps, from the day\'s lesson to
+      feedback the student can act on.</p>
       <div class="steps">
-        <div class="step"><div class="n">1</div><h3>Teacher pushes the lesson</h3>
-          <p>The daily lesson is pushed to the class repo and appears on the site with code + live output.</p></div>
+        <div class="step"><div class="n">1</div><h3>Lesson is published</h3>
+          <p>The teacher publishes the daily lesson and it becomes available to the whole class in their portals.</p></div>
         <div class="step"><div class="n">2</div><h3>Student does the practical</h3>
-          <p>The student studies the lesson, builds the practical in their own GitHub repo, and pushes it.</p></div>
-        <div class="step"><div class="n">3</div><h3>Teacher checks it</h3>
-          <p>Every student's code and output opens in the teacher portal. Marks and remarks are saved right there.</p></div>
+          <p>The student studies the lesson, completes the day\'s practical and submits it through GitHub.</p></div>
+        <div class="step"><div class="n">3</div><h3>Teacher reviews it</h3>
+          <p>Submissions wait in the teacher\'s queue. The teacher reviews each one and records marks and remarks.</p></div>
         <div class="step"><div class="n">4</div><h3>Student improves it</h3>
-          <p>The student sees marks and remarks in their portal, fixes the code, pushes again, and the teacher checks it once more.</p></div>
+          <p>The student reads the feedback, fixes the work and resubmits it for another review.</p></div>
       </div>
     </section>
 
     <section class="section" id="portals">
       <h2>Three portals, one system</h2>
-      <p class="lede">Student, teacher and admin each have their own portal, and all three share
-      the same class data. When the admin adds a student, they appear in the teacher queue;
-      when the teacher gives marks, they appear in the student's feedback.</p>
+      <p class="lede">Each role gets a workspace shaped around its daily work, and all three
+      portals stay in sync. When the admin adds a student, they appear in the teacher queue;
+      when the teacher gives marks, they appear in the student\'s feedback.</p>
       <div class="roles">
         <div class="role"><h3>Student portal</h3>
-          <p>Lessons, your practicals and teacher feedback — all in one place.</p>
-          <ul><li>Daily lesson code + live output</li><li>Connect your repo, submit practicals</li>
-          <li>View marks and remarks</li><li>Track your progress</li></ul>
+          <p>Everything a student needs for the day, in one place.</p>
+          <ul><li>Daily lessons in order</li><li>Submit practicals via GitHub</li>
+          <li>View marks and teacher remarks</li><li>Track your own progress</li></ul>
           <a class="btn soft" href="#/student">Open student portal</a></div>
         <div class="role"><h3>Teacher portal</h3>
-          <p>Check every student's work and evaluate it from one place.</p>
-          <ul><li>Submission queue</li><li>Student code + output, live</li>
-          <li>Save marks, status and remarks</li><li>Send to the student via GitHub Issue</li></ul>
+          <p>Review the whole class\'s work without chasing files.</p>
+          <ul><li>Submission review queue</li><li>Every student\'s work in one list</li>
+          <li>Save marks, status and remarks</li><li>Send feedback to the student</li></ul>
           <a class="btn soft" href="#/teacher">Open teacher portal</a></div>
         <div class="role"><h3>Admin panel</h3>
-          <p>Class lists and settings stay in the admin's hands.</p>
-          <ul><li>Students add / edit / remove</li><li>Teacher list</li>
-          <li>Class overview — lessons, students, evaluations</li><li>Repo settings</li></ul>
+          <p>Class lists and settings stay in the admin\'s hands.</p>
+          <ul><li>Add, edit or remove students</li><li>Manage the teacher list</li>
+          <li>Class overview at a glance</li><li>Platform settings</li></ul>
           <a class="btn soft" href="#/admin">Open admin panel</a></div>
       </div>
     </section>
-
-    <section class="section" id="lessons-sec">
-      <h2>Current lessons</h2>
-      <p class="lede">This list comes live from the class repo. Lesson code and live output
-      are inside the student and teacher portals — sign in to open a lesson.</p>
-      <div id="landingLessons">${skel(4)}</div>
-    </section>
     <footer class="lfooter">
-      <span>Teaching Project — learn every day, code every day.</span>
-      <span>Lessons: <a href="https://github.com/${CONFIG.repo}" target="_blank" rel="noopener">${CONFIG.repo}</a></span>
+      <span>Teaching Project — a daily coding class platform.</span>
+      <span><a href="#features">Features</a> · <a href="#how">How it works</a> · <a href="#portals">Portals</a></span>
     </footer>
   </div>`;
-  try{
-    const list = await loadLessons();
-    const panel = $('#panelLessons'), count = $('#panelCount');
-    if(count) count.textContent = list.length + (list.length === 1 ? ' lesson' : ' lessons');
-    if(panel) panel.innerHTML = list.length ? list.slice(0,5).map((l,i) => `
-      <div class="panel-lesson"><span class="num">${i+1}</span><b>${esc(pretty(l.name))}</b>
-      <span>Lesson ${i+1}</span></div>`).join('')
-      + (list.length > 5 ? `<div class="panel-lesson"><span class="num">…</span><b>${list.length - 5} more lessons</b><span>in the portals</span></div>` : '')
-      : `<div class="empty"><b>No lessons yet</b>When the teacher pushes the first lesson, it will appear here.</div>`;
-    const box = $('#landingLessons');
-    if(box) box.innerHTML = list.length ? `<div class="cards">${list.map((l,i) => `
-      <button class="card" onclick="location.hash='#/student'">
-        <span class="tag">Lesson ${i+1}</span><b>${esc(pretty(l.name))}</b>
-        <div class="go">Open in student portal →</div>
-      </button>`).join('')}</div>`
-      : `<div class="empty"><b>No lessons yet</b>When the teacher pushes the first lesson, it will appear here.</div>`;
-  }catch(e){
-    const box = $('#landingLessons');
-    if(box) box.innerHTML = `<div class="empty"><b>Lessons could not be loaded</b>${esc(e.message)}
-      <br><button class="btn" onclick="lessons=null;render()">Try again</button></div>`;
-    const panel = $('#panelLessons');
-    if(panel) panel.innerHTML = `<div class="empty"><b>Lessons could not be loaded</b>Sign in to a portal to continue.</div>`;
-  }
 }
 
 /* ================= PORTAL SHELL ================= */
