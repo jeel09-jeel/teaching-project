@@ -74,37 +74,21 @@ label{display:block;font-size:13px;font-weight:600;color:var(--text2);margin-bot
 .landing .btn.ghost{background:transparent;border-color:var(--ink)}
 .landing .btn.ghost:hover{background:var(--cream)}
 .wrap{max-width:1220px;margin:0 auto;padding:0 28px}
-.hero{display:grid;grid-template-columns:minmax(0,7fr) minmax(300px,5fr);gap:56px;align-items:center;padding:84px 0 88px}
+.hero{text-align:center;padding:92px 0 96px}
 .hero>*{min-width:0}
 .eyebrow{display:inline-flex;align-items:center;gap:9px;font-size:12.5px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--amber-d)}
 .eyebrow::before{content:"";width:26px;height:2px;background:var(--amber)}
-.hero h1{font-family:Georgia,"Playfair Display","Times New Roman",serif;font-size:clamp(46px,6.4vw,84px);line-height:1.04;font-weight:700;letter-spacing:-.015em;margin-top:20px}
-.hero h1 .w{display:inline-block;opacity:0;transform:translateY(26px);animation:rise .7s cubic-bezier(.16,1,.3,1) forwards;animation-delay:calc(var(--i)*60ms)}
-.hero h1 em{font-style:italic;color:var(--blue);position:relative;white-space:nowrap}
-.hero h1 em svg{position:absolute;left:0;bottom:-.12em;width:100%;height:.22em;overflow:visible}
-.hero h1 em path{fill:none;stroke:var(--amber);stroke-width:5;stroke-linecap:round;stroke-dasharray:320;stroke-dashoffset:320;animation:draw .9s cubic-bezier(.16,1,.3,1) .62s forwards}
+.hero h1{font-family:Georgia,"Playfair Display","Times New Roman",serif;font-size:clamp(58px,11vw,148px);line-height:.98;font-weight:700;letter-spacing:-.02em;margin-top:26px}
+.hero h1 .w{display:block;opacity:0;transform:translateY(34px);animation:rise .7s cubic-bezier(.16,1,.3,1) forwards;animation-delay:calc(var(--i)*90ms)}
+.loop-word{position:relative;display:inline-block;padding:0 .06em;color:var(--ink);opacity:.26;transform:scale(1);transform-origin:center;animation:wordcycle 3.6s cubic-bezier(.16,1,.3,1) infinite;animation-delay:calc(.55s + var(--i)*1.2s);will-change:transform,opacity}
+.loop-word::after{content:"";position:absolute;left:.04em;right:.04em;bottom:.02em;height:.055em;border-radius:999px;background:var(--c);transform:scaleX(0);transform-origin:left center;animation:undercycle 3.6s cubic-bezier(.16,1,.3,1) infinite;animation-delay:calc(.55s + var(--i)*1.2s)}
+.hero:hover .loop-word,.hero:hover .loop-word::after{animation-play-state:paused}
+@keyframes wordcycle{0%{opacity:.26;color:var(--ink);transform:scale(1)}5%{opacity:1;color:var(--c);transform:scale(1.04)}27%{opacity:1;color:var(--c);transform:scale(1.04)}33.33%,100%{opacity:.26;color:var(--ink);transform:scale(1)}}
+@keyframes undercycle{0%{transform:scaleX(0)}7%{transform:scaleX(1)}27%{transform:scaleX(1)}33.33%,100%{transform:scaleX(0)}}
 @keyframes rise{to{opacity:1;transform:none}}
-@keyframes draw{to{stroke-dashoffset:0}}
-.hero .sub{font-size:17.5px;color:var(--text2);line-height:1.7;margin:26px 0 32px;max-width:520px;opacity:0;animation:rise .7s cubic-bezier(.16,1,.3,1) .34s forwards}
-.hero-ctas{display:flex;gap:12px;flex-wrap:wrap;opacity:0;animation:rise .7s cubic-bezier(.34,1.56,.64,1) .46s forwards}
+.hero .sub{font-size:18px;color:var(--text2);line-height:1.7;margin:34px auto 34px;max-width:560px;opacity:0;animation:rise .7s cubic-bezier(.16,1,.3,1) .34s forwards}
+.hero-ctas{display:flex;gap:12px;flex-wrap:wrap;justify-content:center;opacity:0;animation:rise .7s cubic-bezier(.34,1.56,.64,1) .46s forwards}
 .hero-note{margin-top:18px;font-size:13.5px;color:var(--muted);opacity:0;animation:rise .6s cubic-bezier(.16,1,.3,1) .58s forwards}
-.day-panel{background:var(--surface);border:1.5px solid var(--ink);border-radius:18px;box-shadow:8px 8px 0 var(--cream),8px 8px 0 1.5px var(--ink);transform:rotate(1.2deg);opacity:0;animation:panelin .8s cubic-bezier(.16,1,.3,1) .3s forwards;transition:transform .25s cubic-bezier(.16,1,.3,1)}
-.day-panel:hover{transform:rotate(0)}
-@keyframes panelin{from{opacity:0;transform:rotate(1.2deg) translateY(30px)}to{opacity:1;transform:rotate(1.2deg)}}
-.day-panel-head{padding:22px 26px 6px}
-.day-panel-head b{font-family:Georgia,serif;font-size:21px}
-.day-panel-head p{margin:5px 0 0;font-size:13.5px;color:var(--text2)}
-.day-list{padding:10px 14px 14px}
-.day-row{display:flex;gap:16px;padding:15px 12px;border-bottom:1px dashed var(--border-d);border-radius:10px;transition:background .16s ease-out,transform .16s ease-out}
-.day-row:last-child{border-bottom:0}
-.day-row:hover{background:var(--paper);transform:translateX(5px)}
-.day-row .no{font-family:Georgia,serif;font-style:italic;font-weight:700;color:var(--amber-d);font-size:16px;padding-top:1px}
-.day-row b{font-size:15px;display:block;margin-bottom:2px}
-.day-row p{margin:0;font-size:13.5px;color:var(--text2);line-height:1.55}
-.panel-foot{display:grid;grid-template-columns:repeat(3,1fr);border-top:1.5px solid var(--ink)}
-.panel-foot a{padding:15px 10px;font-size:13.5px;font-weight:650;color:var(--ink);text-align:center;transition:background .15s,color .15s}
-.panel-foot a + a{border-left:1px solid var(--border)}
-.panel-foot a:hover{background:var(--ink);color:var(--paper);text-decoration:none}
 .marquee{background:var(--amber);border-block:1.5px solid var(--ink);overflow:hidden;padding:13px 0;transform:rotate(-.6deg) scale(1.02)}
 .marquee-track{display:flex;gap:0;width:max-content;animation:scrollx 30s linear infinite}
 .marquee:hover .marquee-track{animation-play-state:paused}
@@ -143,8 +127,7 @@ label{display:block;font-size:13px;font-weight:600;color:var(--text2);margin-bot
 .rv{opacity:0;transform:translateY(22px);transition:opacity .65s cubic-bezier(.16,1,.3,1),transform .65s cubic-bezier(.16,1,.3,1);transition-delay:var(--d,0ms)}
 .rv.in{opacity:1;transform:none}
 @media(max-width:1020px){
-  .hero{grid-template-columns:1fr;gap:48px;padding:56px 0 64px}
-  .day-panel{max-width:560px}
+  .hero{padding:64px 0 72px}
   .steps{grid-template-columns:repeat(2,1fr)}
   .step:nth-child(3){border-left:0}
   .step:nth-child(n+3){border-top:1px solid var(--border-d)}
@@ -157,12 +140,12 @@ label{display:block;font-size:13px;font-weight:600;color:var(--text2);margin-bot
   .feat-row .arr{display:none}
   .steps{grid-template-columns:1fr}
   .step + .step{border-left:0;border-top:1px solid var(--border-d)}
-  .hero h1 em{white-space:normal}
 }
 @media(prefers-reduced-motion:reduce){
   .landing *,html{animation:none!important;transition:none!important;scroll-behavior:auto!important}
-  .rv,.hero h1 .w,.hero .sub,.hero-ctas,.hero-note,.day-panel{opacity:1!important;transform:none!important}
-  .hero h1 em path{stroke-dashoffset:0}
+  .rv,.hero h1 .w,.hero .sub,.hero-ctas,.hero-note{opacity:1!important;transform:none!important}
+  .loop-word{opacity:1!important;color:var(--c)!important;transform:none!important}
+  .loop-word::after{transform:scaleX(1)!important}
   .marquee{transform:none}
 }
 
@@ -279,7 +262,7 @@ tbody tr:hover{background:var(--bg)}
 .scrim.open{opacity:1;pointer-events:auto}
 
 @media(max-width:1020px){
-  .hero{grid-template-columns:1fr;gap:36px;padding:44px 0 52px}
+  .hero{padding:48px 0 56px}
   .steps{grid-template-columns:repeat(2,1fr)}
   .roles{grid-template-columns:1fr}
 }
@@ -690,9 +673,6 @@ const ICON = {
 <script>
 /* ================= LANDING ================= */
 function viewLanding(app){
-  const row = (no, title, text) => `
-    <div class="day-row"><span class="no">${no}</span>
-    <div><b>${title}</b><p>${text}</p></div></div>`;
   const feat = (no, title, text, d) => `
     <div class="feat-row rv" style="--d:${d}ms"><span class="no">${no}</span>
     <h3>${title}</h3><p>${text}</p><span class="arr">→</span></div>`;
@@ -714,31 +694,19 @@ function viewLanding(app){
   <div class="wrap">
     ${msgHtml()}
     <section class="hero">
-      <div>
-        <span class="eyebrow">Daily coding class</span>
-        <h1><span class="w" style="--i:0">Upload</span> <span class="w" style="--i:1">code.</span><br>
-        <span class="w" style="--i:2">Learn</span> <span class="w" style="--i:3"><em>better.<svg viewBox="0 0 300 24" preserveAspectRatio="none" aria-hidden="true"><path d="M4 16 C 70 6, 150 22, 220 12 S 285 8, 296 13"/></svg></em></span></h1>
-        <p class="sub">Practice daily, submit your practical work, get feedback from
-        your teacher, and track your progress — all in one simple place.</p>
-        <div class="hero-ctas">
-          <a class="btn lg" href="#/student">Student sign in</a>
-          <a class="btn ghost lg" href="#features">See features</a>
-        </div>
-        <p class="hero-note">Sign in above to continue with your class.</p>
+      <span class="eyebrow">Daily coding class</span>
+      <h1 aria-label="Learn. Practice. Code.">
+        <span class="w" style="--i:0" aria-hidden="true"><span class="loop-word" style="--i:0;--c:var(--amber-d)">Learn.</span></span>
+        <span class="w" style="--i:1" aria-hidden="true"><span class="loop-word" style="--i:1;--c:var(--blue)">Practice.</span></span>
+        <span class="w" style="--i:2" aria-hidden="true"><span class="loop-word" style="--i:2;--c:var(--ink)">Code.</span></span>
+      </h1>
+      <p class="sub">Practice daily, submit your practical work, get feedback from
+      your teacher, and track your progress — all in one simple place.</p>
+      <div class="hero-ctas">
+        <a class="btn lg" href="#/student">Student sign in</a>
+        <a class="btn ghost lg" href="#features">See features</a>
       </div>
-      <div class="day-panel">
-        <div class="day-panel-head"><b>Simple, every day</b>
-          <p>Learn a little, practice a little, improve a little — daily.</p></div>
-        <div class="day-list">
-          ${row('01', 'Learn better', 'A new lesson for every class day, in order, so you always know what to study next.')}
-          ${row('02', 'Upload code', 'Submit your daily practical through GitHub — no files moving around on chat apps.')}
-          ${row('03', 'Get feedback', 'Your teacher reviews every submission and records marks, status and remarks for you.')}
-          ${row('04', 'Track progress', 'Completed lessons, submitted practicals and marks stay visible, so progress is clear at a glance.')}
-        </div>
-        <div class="panel-foot">
-          <a href="#/student">Student sign in</a><a href="#/teacher">Teacher sign in</a><a href="#/admin">Admin sign in</a>
-        </div>
-      </div>
+      <p class="hero-note">Sign in above to continue with your class.</p>
     </section>
   </div>
 
