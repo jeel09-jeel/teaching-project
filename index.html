@@ -284,6 +284,104 @@ tbody tr:hover{background:var(--bg)}
   .steps{grid-template-columns:1fr}
   td,th{padding-left:12px;padding-right:12px}
 }
+
+/* ---------- student portal (landing design language) ---------- */
+.shell.student{background:var(--paper)}
+.shell.student .sidebar{background:var(--paper);border-right:1.5px solid var(--ink);width:264px}
+.shell.student .side-brand{border-bottom:1px dashed var(--border-d);height:72px}
+.shell.student .side-role{color:var(--amber-d);letter-spacing:.14em;padding:20px 22px 8px}
+.shell.student .side-nav{padding:8px 14px;gap:6px}
+.shell.student .side-nav a{font-size:16.5px;font-weight:600;color:var(--ink);padding:13px 14px;border-radius:999px;border:1.5px solid transparent;transition:background .15s ease-out,transform .15s ease-out,border-color .15s}
+.shell.student .side-nav a svg{width:20px;height:20px}
+.shell.student .side-nav a:hover{background:var(--cream);transform:translateX(4px)}
+.shell.student .side-nav a.active{background:var(--ink);color:var(--paper);border-color:var(--ink);box-shadow:3px 3px 0 var(--amber)}
+.shell.student .side-foot{border-top:1px dashed var(--border-d);padding:16px 22px}
+.shell.student .topbar{background:rgba(250,247,242,.9);backdrop-filter:blur(10px);border-bottom:1px solid var(--border);height:72px}
+.shell.student .topbar h1{font-family:Georgia,serif;font-size:21px}
+.shell.student .content{max-width:1080px;padding:38px 36px 64px}
+.shell.student .btn{border-radius:999px;border-color:var(--ink);padding:11px 24px;font-size:15px;box-shadow:3px 3px 0 var(--ink);transition:background .15s,transform .15s ease-out,box-shadow .15s}
+.shell.student .btn:hover{transform:translate(-1px,-1px);box-shadow:5px 5px 0 var(--ink)}
+.shell.student .btn:active{transform:scale(.97);box-shadow:1px 1px 0 var(--ink)}
+.shell.student .btn.ghost{background:transparent;color:var(--ink)}
+.shell.student .btn.ghost:hover{background:var(--cream)}
+.shell.student .btn.soft{background:var(--cream);color:var(--ink)}
+.shell.student .btn.sm{padding:7px 16px;font-size:13.5px;box-shadow:2px 2px 0 var(--ink)}
+.shell.student input{border:1.5px solid var(--ink);border-radius:12px;padding:12px 16px;font-size:15.5px;background:var(--surface)}
+.shell.student input:focus{box-shadow:3px 3px 0 var(--amber);border-color:var(--ink)}
+.shell.student label{font-size:14px;color:var(--ink);margin-bottom:7px}
+.stu-eyebrow{display:inline-flex;align-items:center;gap:9px;font-size:12.5px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--amber-d)}
+.stu-eyebrow::before{content:"";width:26px;height:2px;background:var(--amber)}
+.stu-h{font-family:Georgia,"Playfair Display",serif;font-size:clamp(32px,4.4vw,50px);line-height:1.12;font-weight:700;margin-top:14px}
+.stu-h em{font-style:italic;color:var(--blue)}
+.stu-sub{color:var(--text2);font-size:16.5px;line-height:1.7;margin:14px 0 0;max-width:600px}
+.stu-rise{opacity:0;transform:translateY(22px);animation:rise .65s cubic-bezier(.16,1,.3,1) forwards;animation-delay:calc(var(--i,0)*60ms)}
+.today-card{margin-top:36px;background:var(--surface);border:1.5px solid var(--ink);border-radius:20px;box-shadow:8px 8px 0 var(--cream),8px 8px 0 1.5px var(--ink);padding:34px 36px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:28px;align-items:center}
+.today-card .no{font-family:Georgia,serif;font-style:italic;font-weight:700;color:var(--amber-d);font-size:17px}
+.today-card h3{font-family:Georgia,serif;font-size:clamp(26px,3vw,36px);line-height:1.15;margin:8px 0 10px}
+.today-card p{color:var(--text2);font-size:15.5px;line-height:1.65;margin:0;max-width:480px}
+.today-actions{display:flex;flex-direction:column;gap:12px;align-items:stretch}
+.today-actions .btn{justify-content:center}
+.progress-line{margin-top:34px;display:flex;align-items:center;gap:20px;flex-wrap:wrap}
+.progress-line .bar{flex:1;min-width:200px;height:12px;border:1.5px solid var(--ink);border-radius:99px;background:var(--surface);overflow:hidden}
+.progress-line .bar i{display:block;height:100%;background:var(--amber);border-radius:99px;transition:width .6s cubic-bezier(.16,1,.3,1)}
+.progress-line b{font-family:Georgia,serif;font-size:19px}
+.progress-line span{color:var(--text2);font-size:14.5px}
+.quick{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:36px}
+.quick a{background:var(--surface);border:1.5px solid var(--ink);border-radius:16px;padding:24px;color:var(--ink);transition:transform .16s ease-out,box-shadow .16s ease-out,background .16s}
+.quick a:hover{text-decoration:none;transform:translate(-2px,-2px);box-shadow:5px 5px 0 var(--ink);background:var(--cream)}
+.quick .no{font-family:Georgia,serif;font-style:italic;font-weight:700;color:var(--amber-d)}
+.quick b{font-family:Georgia,serif;font-size:21px;display:block;margin:8px 0 6px}
+.quick p{margin:0;color:var(--text2);font-size:14px;line-height:1.6}
+.lesson-rows{border-top:1.5px solid var(--ink);margin-top:30px}
+.lesson-row{display:grid;grid-template-columns:70px minmax(0,1fr) auto 34px;gap:20px;align-items:center;width:100%;text-align:left;padding:24px 16px;border-bottom:1px solid var(--border-d);transition:background .16s ease-out,padding-left .16s ease-out}
+.lesson-row:hover{background:var(--surface);padding-left:28px}
+.lesson-row .no{font-family:Georgia,serif;font-style:italic;font-size:21px;font-weight:700;color:var(--amber-d)}
+.lesson-row b{font-family:Georgia,serif;font-size:22px;display:block;line-height:1.25}
+.lesson-row small{color:var(--muted);font-size:13px}
+.lesson-row .arr{font-size:21px;color:var(--amber-d);opacity:0;transform:translateX(-8px);transition:opacity .16s,transform .16s cubic-bezier(.16,1,.3,1)}
+.lesson-row:hover .arr{opacity:1;transform:none}
+.done-badge{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:700;color:var(--ok);background:var(--ok-bg);border:1px solid #bbf7d0;border-radius:999px;padding:4px 13px;white-space:nowrap}
+.steps3{display:grid;grid-template-columns:repeat(3,1fr);border:1.5px solid var(--ink);border-radius:18px;overflow:hidden;background:var(--surface);margin:32px 0 30px}
+.steps3 .step{padding:26px 24px 30px}
+.steps3 .step.on{background:var(--cream)}
+.steps3 .n{font-family:Georgia,serif;font-style:italic;font-size:34px;font-weight:700;color:transparent;-webkit-text-stroke:1.5px var(--amber-d);line-height:1;margin-bottom:14px}
+.steps3 h3{font-size:16.5px;margin-bottom:7px}
+.steps3 p{margin:0;color:var(--text2);font-size:14px;line-height:1.65}
+.stu-panel{background:var(--surface);border:1.5px solid var(--ink);border-radius:18px;box-shadow:6px 6px 0 var(--cream),6px 6px 0 1.5px var(--ink);padding:30px 32px;margin-bottom:26px}
+.stu-panel h3{font-family:Georgia,serif;font-size:23px;margin-bottom:8px}
+.marks-list{border-top:1.5px solid var(--ink);margin-top:30px}
+.mark-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 24px;padding:24px 16px;border-bottom:1px solid var(--border-d);transition:background .16s}
+.mark-row:hover{background:var(--surface)}
+.mark-row b{font-family:Georgia,serif;font-size:20px}
+.mark-row .remark{color:var(--text2);font-size:15px;line-height:1.65;grid-column:1}
+.mark-row .when{color:var(--muted);font-size:13px}
+.mark-score{font-family:Georgia,serif;font-size:32px;font-weight:700;line-height:1;text-align:right}
+.mark-score small{font-size:15px;color:var(--muted)}
+.shell.student .ws{border:1.5px solid var(--ink);border-radius:16px;box-shadow:6px 6px 0 var(--cream),6px 6px 0 1.5px var(--ink)}
+.shell.student .ws-bar{background:var(--paper);padding:12px 16px;border-bottom:1.5px solid var(--ink)}
+.shell.student .pane-head{background:var(--paper);font-size:12.5px;padding:10px 16px}
+.shell.student .empty{border:1.5px dashed var(--border-d);border-radius:18px;background:var(--surface);padding:52px 28px;font-size:15.5px}
+.shell.student .empty b{font-family:Georgia,serif;font-size:22px;margin-bottom:8px}
+.shell.student .file-row{border:1.5px solid var(--border-d);border-radius:14px;padding:16px 18px;background:var(--surface);transition:border-color .15s,transform .15s ease-out}
+.shell.student .file-row:hover{border-color:var(--ink);transform:translateX(4px)}
+.shell.student .crumbs{font-size:14.5px;margin-bottom:18px}
+@media(max-width:860px){
+  .shell.student .content{padding:28px 18px 52px}
+  .today-card{grid-template-columns:1fr;padding:28px 24px}
+  .quick{grid-template-columns:1fr}
+  .steps3{grid-template-columns:1fr}
+  .steps3 .step + .step{border-left:0;border-top:1px solid var(--border-d)}
+  .lesson-row{grid-template-columns:46px minmax(0,1fr) auto;gap:14px;padding:20px 8px}
+  .lesson-row .arr{display:none}
+  .lesson-row b{font-size:19px}
+  .shell.student .ws-tabs{display:flex;width:100%;border:1.5px solid var(--ink);border-radius:999px;overflow:hidden}
+  .shell.student .ws-tabs button{flex:1;padding:13px;font-size:16px;font-weight:700;background:var(--surface);color:var(--text2);transition:background .15s,color .15s}
+  .shell.student .ws-tabs button.active{background:var(--ink);color:var(--paper)}
+}
+@media(prefers-reduced-motion:reduce){
+  .shell.student *,html{animation:none!important;transition:none!important}
+  .stu-rise{opacity:1!important;transform:none!important}
+}
 </style>
 </head>
 <body>
@@ -687,8 +785,8 @@ function viewLanding(app){
 }
 
 /* ================= PORTAL SHELL ================= */
-function shell({role, title, nav, active, foot, content}){
-  return `<div class="shell">
+function shell({role, title, nav, active, foot, content, cls}){
+  return `<div class="shell ${cls || ''}">
     <div class="scrim" id="scrim" onclick="toggleSide(false)"></div>
     <aside class="sidebar" id="sidebar">
       <a class="side-brand brand" href="#/"><span class="logo">&lt;/&gt;</span>Teaching Project</a>
@@ -716,10 +814,10 @@ function toggleSide(open){
   $('#scrim').classList.toggle('open', open);
 }
 const STUDENT_NAV = [
-  {id:'dashboard', label:'Dashboard', href:'#/student', icon:'grid'},
+  {id:'dashboard', label:'Home', href:'#/student', icon:'home'},
   {id:'lessons', label:'Lessons', href:'#/student/lessons', icon:'book'},
-  {id:'practicals', label:'My practical', href:'#/student/practicals', icon:'code'},
-  {id:'feedback', label:'Marks & feedback', href:'#/student/feedback', icon:'check'}
+  {id:'practicals', label:'My practical', href:'#/student/practicals', icon:'send'},
+  {id:'feedback', label:'Marks', href:'#/student/feedback', icon:'check'}
 ];
 const TEACHER_NAV = [
   {id:'dashboard', label:'Dashboard', href:'#/teacher', icon:'grid'},
@@ -748,9 +846,9 @@ function staffLogout(){ sessionStorage.removeItem('adminToken'); flash('Signed o
 /* ================= STUDENT PORTAL ================= */
 async function viewStudent(app, page, arg){
   const titles = {dashboard:'Dashboard', lessons:'Lessons', lesson:'Lesson workspace',
-    practicals:'My practical', feedback:'Marks & feedback'};
+    practicals:'My practical', feedback:'Marks'};
   app.innerHTML = shell({role:'Student', title:titles[page] || 'Student', nav:STUDENT_NAV,
-    active: page === 'lesson' ? 'lessons' : page, foot:studentFoot(), content: skel(3)});
+    active: page === 'lesson' ? 'lessons' : page, foot:studentFoot(), content: skel(3), cls:'student'});
   const el = $('#page');
   try{
     if(page === 'dashboard') await studentDashboard(el);
@@ -769,35 +867,37 @@ async function studentDashboard(el){
   const me = store.get('tp_student', null);
   const done = store.get('tp_done', []);
   const latest = list[list.length - 1];
-  const myEvals = me ? evaluations.filter(e => e.studentRepo === me.repo) : [];
-  const pct = list.length ? Math.round(done.filter(p => list.some(l => l.path === p)).length / list.length * 100) : 0;
+  const doneCount = done.filter(p => list.some(l => l.path === p)).length;
+  const pct = list.length ? Math.round(doneCount / list.length * 100) : 0;
   el.innerHTML = `
-    <div class="page-head"><h2>${me ? 'Hello, ' + esc(me.name) : 'Student dashboard'}</h2>
-      <p>Today's lesson, your progress and teacher feedback — all here.</p></div>
-    <div class="stat-grid">
-      <div class="stat"><b>${list.length}</b><span>Lessons available</span></div>
-      <div class="stat"><b>${done.length}</b><span>Lessons complete</span></div>
-      <div class="stat"><b>${myEvals.length}</b><span>Evaluations received</span></div>
-      <div class="stat"><b>${pct}%</b><span>Progress</span>
-        <div class="progress" style="margin-top:10px"><i style="width:${pct}%"></i></div></div>
-    </div>
-    ${latest ? `<div class="panel"><h3>Today's lesson — ${esc(pretty(latest.name))}</h3>
-      <p class="hint mono">${esc(latest.path)}</p>
-      <div id="todayWs" style="margin-top:14px"></div>
-      <div class="row" style="margin-top:14px">
-        <a class="btn" href="#/student/lesson/${list.length - 1}">Open in workspace</a>
+    <div class="stu-rise" style="--i:0"><span class="stu-eyebrow">Student</span>
+      <h2 class="stu-h">${me ? 'Hello, <em>' + esc(me.name) + '.</em>' : 'Upload code. <em>Learn better.</em>'}</h2>
+      <p class="stu-sub">One lesson a day. See the code, see what it makes, then do your practical.</p></div>
+    ${latest ? `<div class="today-card stu-rise" style="--i:1">
+      <div><span class="no">Today's lesson · ${list.length} of ${list.length}</span>
+        <h3>${esc(pretty(latest.name))}</h3>
+        <p>Open it, read the code on one side and watch the live output on the other.</p></div>
+      <div class="today-actions">
+        <a class="btn lg" href="#/student/lesson/${list.length - 1}">Start today's lesson →</a>
         <a class="btn ghost" href="#/student/lessons">All lessons</a>
       </div></div>`
-    : `<div class="empty"><b>No lessons yet</b>When the teacher pushes a lesson, it will appear here.</div>`}
-    ${!me ? `<div class="panel"><h3>Add your name and repo</h3>
-      <p class="hint">Add your name and GitHub repo (owner/repo) to submit practicals and see your marks.
-      This is saved only in your browser.</p>
-      <div class="row" style="margin-top:12px">
+    : `<div class="empty" style="margin-top:36px"><b>No lessons yet</b>When the teacher pushes a lesson, it will appear here.</div>`}
+    <div class="progress-line stu-rise" style="--i:2">
+      <b>${doneCount} of ${list.length} lessons done</b>
+      <div class="bar"><i style="width:${pct}%"></i></div><span>${pct}%</span>
+    </div>
+    <div class="quick">
+      <a class="stu-rise" style="--i:3" href="#/student/lessons"><span class="no">01</span><b>Lessons</b><p>Every lesson, with code and live output.</p></a>
+      <a class="stu-rise" style="--i:4" href="#/student/practicals"><span class="no">02</span><b>My practical</b><p>Upload your work and send it to the teacher.</p></a>
+      <a class="stu-rise" style="--i:5" href="#/student/feedback"><span class="no">03</span><b>Marks</b><p>See your marks and the teacher's remarks.</p></a>
+    </div>
+    ${!me ? `<div class="stu-panel stu-rise" style="--i:6;margin-top:36px"><h3>Add your name and repo</h3>
+      <p class="hint">Needed to submit practicals and see your marks. Saved only in your browser.</p>
+      <div class="row" style="margin-top:16px">
         <div style="flex:1;min-width:160px"><label>Your name</label><input id="meName" style="width:100%" placeholder="e.g. Rahul"></div>
         <div style="flex:2;min-width:220px"><label>GitHub repo (owner/repo)</label><input id="meRepo" style="width:100%" placeholder="e.g. rahul123/my-practical"></div>
         <button class="btn" onclick="saveMe()">Save</button>
       </div></div>` : ''}`;
-  if(latest) mountWorkspace($('#todayWs'), {repo: CONFIG.repo, item: latest});
 }
 function saveMe(){
   const name = $('#meName').value.trim();
@@ -811,18 +911,20 @@ async function studentLessons(el){
   const list = await loadLessons();
   const done = store.get('tp_done', []);
   el.innerHTML = `
-    <div class="page-head"><h2>Lessons</h2><p>Straight from the teacher's GitHub code — a new lesson appears here as soon as it is pushed.</p></div>
-    <div class="toolbar"><input class="search" id="lessonSearch" type="search" placeholder="Search lessons…"></div>
+    <div class="stu-rise" style="--i:0"><span class="stu-eyebrow">Lessons</span>
+      <h2 class="stu-h">Pick a lesson. <em>See it work.</em></h2>
+      <p class="stu-sub">Tap any lesson — code on one side, live output on the other.</p></div>
+    <div class="toolbar" style="margin-top:28px"><input class="search" id="lessonSearch" type="search" placeholder="Search lessons…" style="max-width:420px;width:100%"></div>
     <div id="lessonGrid"></div>`;
   const draw = () => {
     const q = $('#lessonSearch').value.trim().toLowerCase();
     const rows = list.map((l, i) => ({l, i})).filter(({l}) => !q || (l.name + l.path).toLowerCase().includes(q));
-    $('#lessonGrid').innerHTML = rows.length ? `<div class="cards">${rows.map(({l, i}) => `
-      <button class="card" onclick="location.hash='#/student/lesson/${i}'">
-        <span class="tag">Lesson ${i+1}</span><b>${esc(pretty(l.name))}</b>
-        <span class="path mono">${esc(l.path)}</span>
-        ${done.includes(l.path) ? '<div style="margin-top:10px"><span class="badge ok">Complete</span></div>' : ''}
-        <div class="go">Code + live output →</div>
+    $('#lessonGrid').innerHTML = rows.length ? `<div class="lesson-rows">${rows.map(({l, i}, r) => `
+      <button class="lesson-row stu-rise" style="--i:${Math.min(r,8)}" onclick="location.hash='#/student/lesson/${i}'">
+        <span class="no">${String(i+1).padStart(2,'0')}</span>
+        <span><b>${esc(pretty(l.name))}</b><small>Lesson ${i+1} of ${list.length}</small></span>
+        ${done.includes(l.path) ? '<span class="done-badge">✓ Done</span>' : '<span></span>'}
+        <span class="arr">→</span>
       </button>`).join('')}</div>`
       : `<div class="empty"><b>No lessons found</b>Try a different search.</div>`;
   };
@@ -836,8 +938,9 @@ async function lessonWorkspace(el, idx, base){
   const isDone = done.includes(item.path);
   el.innerHTML = `
     <div class="crumbs"><button onclick="location.hash='${base}/lessons'">Lessons</button> / <span>${esc(pretty(item.name))}</span></div>
-    <div class="page-head"><h2>Lesson ${idx+1} — ${esc(pretty(item.name))}</h2>
-      <p>Code on the left, its live output on the right. Drag the divider to resize.</p></div>
+    <div class="stu-rise" style="--i:0;margin-bottom:22px"><span class="stu-eyebrow">Lesson ${idx+1} of ${list.length}</span>
+      <h2 class="stu-h" style="font-size:clamp(28px,3.6vw,42px)">${esc(pretty(item.name))}</h2>
+      <p class="stu-sub">Code and live output, side by side.</p></div>
     <div id="wsBox"></div>
     <div class="row" style="margin-top:16px;justify-content:space-between">
       <div class="row">
@@ -859,30 +962,37 @@ function toggleDone(path){
 async function studentPracticals(el){
   const me = store.get('tp_student', null);
   el.innerHTML = `
-    <div class="page-head"><h2>My practical</h2>
-      <p>Connect your GitHub repo, view your files' code + output, and submit to the teacher.</p></div>
-    <div class="panel"><h3>Your details</h3>
-      <p class="hint">This is saved only in your browser. Your practical code stays in your GitHub repo.</p>
-      <div class="row" style="margin-top:12px">
+    <div class="stu-rise" style="--i:0"><span class="stu-eyebrow">My practical</span>
+      <h2 class="stu-h">Upload code. <em>Get feedback.</em></h2>
+      <p class="stu-sub">Three simple steps — connect, check, submit.</p></div>
+    <div class="steps3 stu-rise" style="--i:1">
+      <div class="step ${!me ? 'on' : ''}"><div class="n">01</div><h3>Connect your repo</h3><p>Add your name and GitHub repo below.</p></div>
+      <div class="step ${me ? 'on' : ''}"><div class="n">02</div><h3>Check your file</h3><p>Open your file and see its live output.</p></div>
+      <div class="step"><div class="n">03</div><h3>Submit</h3><p>One tap sends it to the teacher.</p></div>
+    </div>
+    <div class="stu-panel stu-rise" style="--i:2"><h3>Step 1 — your details</h3>
+      <p class="hint">Saved only in your browser. Your code stays in your GitHub repo.</p>
+      <div class="row" style="margin-top:16px">
         <div style="flex:1;min-width:160px"><label>Your name</label>
           <input id="meName" style="width:100%" value="${esc(me?.name || '')}" placeholder="e.g. Rahul"></div>
         <div style="flex:2;min-width:220px"><label>GitHub repo (owner/repo)</label>
           <input id="meRepo" style="width:100%" value="${esc(me?.repo || '')}" placeholder="e.g. rahul123/my-practical"></div>
         <button class="btn" onclick="saveMe()">Save</button>
       </div></div>
+    ${me ? `<h3 class="serif" style="font-size:23px;margin:6px 0 16px">Step 2 — pick your file</h3>` : ''}
     <div id="myFiles">${me ? skel(2) : `<div class="empty"><b>Connect your repo first</b>Save your name and repo above, and your files will appear here.</div>`}</div>
-    <div id="myWs" style="margin-top:18px"></div>
-    <div id="mySubs" style="margin-top:18px"></div>`;
+    <div id="myWs" style="margin-top:26px"></div>
+    <div id="mySubs" style="margin-top:26px"></div>`;
   renderMySubs();
   if(me) browseRepo($('#myFiles'), me.repo, '', item => openMyFile(me, item));
 }
 function renderMySubs(){
   const subs = store.get('tp_subs', []);
   const box = $('#mySubs'); if(!box) return;
-  box.innerHTML = subs.length ? `<div class="panel"><h3>My submissions</h3>
-    <table><thead><tr><th>File</th><th>Submitted on</th><th>Status</th></tr></thead>
-    <tbody>${subs.slice().reverse().map(s => `<tr><td class="mono">${esc(s.path)}</td>
-      <td>${esc(s.when)}</td><td><span class="badge">Sent to teacher</span></td></tr>`).join('')}</tbody></table></div>` : '';
+  box.innerHTML = subs.length ? `<div class="stu-panel"><h3>Submitted by you</h3>
+    <div class="marks-list" style="margin-top:8px">${subs.slice().reverse().map(s => `<div class="mark-row">
+      <b>${esc(pretty(s.path.split('/').pop()))}</b><span class="done-badge">Sent to teacher</span>
+      <span class="when">${esc(s.when)}</span></div>`).join('')}</div></div>` : '';
 }
 async function browseRepo(el, repo, path, onFile){
   const parts = path ? path.split('/') : [];
@@ -911,11 +1021,12 @@ async function browseRepo(el, repo, path, onFile){
 }
 async function openMyFile(me, item){
   const box = $('#myWs');
-  box.innerHTML = `<div class="page-head"><h2>${esc(pretty(item.name))}</h2>
-    <p>Check the output before submitting. Submitting sends the teacher a GitHub Issue.</p></div>
+  box.innerHTML = `<div style="margin-bottom:20px"><span class="stu-eyebrow">Step 3 — check and submit</span>
+    <h2 class="stu-h" style="font-size:clamp(26px,3.4vw,38px)">${esc(pretty(item.name))}</h2>
+    <p class="stu-sub">Check the output. Happy with it? Submit.</p></div>
     <div id="myWsInner"></div>
     <div class="row" style="margin-top:14px">
-      <button class="btn" id="submitBtn">Submit to teacher</button>
+      <button class="btn lg" id="submitBtn">Submit to teacher →</button>
       <span class="hint">An issue will open — press Submit there so the teacher gets notified.</span>
     </div>`;
   mountWorkspace($('#myWsInner'), {repo: me.repo, item, tall: true});
@@ -936,28 +1047,30 @@ async function openMyFile(me, item){
 async function studentFeedback(el){
   await loadAll();
   const me = store.get('tp_student', null);
+  const head = `<div class="stu-rise" style="--i:0"><span class="stu-eyebrow">Marks</span>
+    <h2 class="stu-h">Your marks. <em>Teacher's words.</em></h2></div>`;
   if(!me){
-    el.innerHTML = `<div class="page-head"><h2>Marks & feedback</h2></div>
-      <div class="empty"><b>Connect your repo first</b>Marks are linked to your repo.
+    el.innerHTML = head + `<div class="empty" style="margin-top:32px"><b>Connect your repo first</b>Marks are linked to your repo.
       Save your name and repo on the practical page.<br><a class="btn" href="#/student/practicals">Open practical page</a></div>`;
     return;
   }
-  const mine = evaluations.filter(e => e.studentRepo === me.repo);
-  el.innerHTML = `
-    <div class="page-head"><h2>Marks & feedback</h2>
-      <p>The marks and remarks your teacher has given appear here.</p></div>
-    ${mine.length ? `<table><thead><tr><th>File</th><th>Marks</th><th>Status</th><th>Remark</th><th>When</th></tr></thead>
-      <tbody>${mine.slice().reverse().map(e => `<tr>
-        <td class="mono">${esc(e.path)}</td>
-        <td><b>${e.marks !== '' && e.marks != null ? esc(e.marks) + ' / 10' : '—'}</b></td>
-        <td><span class="badge ${e.status === 'Graded' ? 'ok' : 'warn'}">${esc(e.status)}</span></td>
-        <td style="max-width:340px">${esc(e.remark || '—')}</td>
-        <td style="color:var(--muted)">${esc(e.when || '')}</td></tr>`).join('')}</tbody></table>
-      <p class="hint" style="margin-top:14px">If the status is "Changes requested", read the remark, fix your code,
-      push again and resubmit from the practical page.</p>`
-    : `<div class="empty"><b>No evaluation yet</b>
-      Submit a practical — once the teacher checks it and gives marks, they will appear here.
-      <br><a class="btn" href="#/student/practicals">Submit a practical</a></div>`}`;
+  const mine = evaluations.filter(e => e.studentRepo === me.repo).slice().reverse();
+  const graded = mine.filter(e => e.marks !== '' && e.marks != null);
+  const avg = graded.length ? (graded.reduce((a,e) => a + (+e.marks || 0), 0) / graded.length).toFixed(1) : null;
+  el.innerHTML = head + (mine.length ? `
+    ${avg ? `<div class="progress-line stu-rise" style="--i:1"><b>Average ${avg} / 10</b>
+      <div class="bar"><i style="width:${avg * 10}%"></i></div><span>${graded.length} graded</span></div>` : ''}
+    <div class="marks-list">${mine.map((e, r) => `<div class="mark-row stu-rise" style="--i:${Math.min(r+2,9)}">
+      <b>${esc(pretty(String(e.path).split('/').pop()))}</b>
+      <span class="mark-score">${e.marks !== '' && e.marks != null ? esc(e.marks) + '<small> / 10</small>' : '—'}</span>
+      <span class="remark">${esc(e.remark || 'No remark yet.')}</span>
+      <span style="text-align:right"><span class="badge ${e.status === 'Graded' ? 'ok' : 'warn'}">${esc(e.status)}</span>
+      <div class="when" style="margin-top:6px">${esc(e.when || '')}</div></span>
+    </div>`).join('')}</div>
+    <p class="hint" style="margin-top:18px">Status "Changes requested"? Read the remark, fix your code, push again and resubmit from My practical.</p>`
+    : `<div class="empty" style="margin-top:32px"><b>No marks yet</b>
+      Submit a practical — once the teacher checks it, your marks will appear here.
+      <br><a class="btn" href="#/student/practicals">Submit a practical</a></div>`);
 }
 
 /* ================= TEACHER PORTAL ================= */
