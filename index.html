@@ -1,0 +1,1173 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Daily coding class — lessons with live output, student practicals, teacher evaluation.">
+<title>Teaching Project — Daily Code Class</title>
+<style>
+:root{
+  --blue:#2563eb;--blue-d:#1d4ed8;--blue-50:#eff6ff;--blue-100:#dbeafe;
+  --bg:#f8fafc;--surface:#fff;--border:#e2e8f0;--border-d:#cbd5e1;
+  --text:#0f172a;--text2:#475569;--muted:#94a3b8;
+  --ok:#15803d;--ok-bg:#f0fdf4;--warn:#b45309;--warn-bg:#fffbeb;--bad:#b91c1c;--bad-bg:#fef2f2;
+  --code-bg:#0f172a;--radius:8px;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--text);font:14px/1.55 Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-font-smoothing:antialiased}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;background:none;border:0}
+a{color:var(--blue);text-decoration:none}
+a:hover{text-decoration:underline}
+:focus-visible{outline:2px solid var(--blue);outline-offset:2px;border-radius:4px}
+.hidden{display:none!important}
+h1,h2,h3{letter-spacing:-.02em;margin:0}
+.mono{font-family:"JetBrains Mono",ui-monospace,SFMono-Regular,Consolas,monospace}
+
+/* ---------- buttons / inputs ---------- */
+.btn{display:inline-flex;align-items:center;gap:7px;background:var(--blue);color:#fff;border:1px solid var(--blue);
+  border-radius:var(--radius);padding:8px 16px;font-weight:600;font-size:14px;transition:background .15s ease-out}
+.btn:hover{background:var(--blue-d);text-decoration:none}
+.btn:disabled{opacity:.55;cursor:wait}
+.btn.ghost{background:var(--surface);color:var(--text);border-color:var(--border-d)}
+.btn.ghost:hover{background:var(--bg)}
+.btn.soft{background:var(--blue-50);color:var(--blue-d);border-color:var(--blue-100)}
+.btn.soft:hover{background:var(--blue-100)}
+.btn.danger{background:var(--surface);color:var(--bad);border-color:#fecaca}
+.btn.danger:hover{background:var(--bad-bg)}
+.btn.sm{padding:5px 11px;font-size:13px;border-radius:6px}
+.btn.lg{padding:11px 22px;font-size:15px}
+input,select,textarea{background:var(--surface);border:1px solid var(--border-d);border-radius:var(--radius);padding:8px 12px;font-size:14px}
+input:focus,select:focus,textarea:focus{border-color:var(--blue);outline:none;box-shadow:0 0 0 3px var(--blue-100)}
+textarea{width:100%;min-height:84px;resize:vertical}
+label{display:block;font-size:13px;font-weight:600;color:var(--text2);margin-bottom:5px}
+.badge{display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:600;padding:2px 9px;border-radius:999px;background:var(--blue-50);color:var(--blue-d);border:1px solid var(--blue-100)}
+.badge.ok{background:var(--ok-bg);color:var(--ok);border-color:#bbf7d0}
+.badge.warn{background:var(--warn-bg);color:var(--warn);border-color:#fde68a}
+.badge.grey{background:var(--bg);color:var(--text2);border-color:var(--border)}
+.msg{padding:11px 14px;border-radius:var(--radius);font-size:13.5px;margin-bottom:16px;border:1px solid #fde68a;background:var(--warn-bg);color:#92400e}
+.msg.good{border-color:#bbf7d0;background:var(--ok-bg);color:var(--ok)}
+.msg.bad{border-color:#fecaca;background:var(--bad-bg);color:var(--bad)}
+
+/* ---------- landing ---------- */
+.lnav{position:sticky;top:0;z-index:50;background:var(--surface);border-bottom:1px solid var(--border)}
+.lnav-in{max-width:1180px;margin:0 auto;padding:0 24px;height:64px;display:flex;align-items:center;gap:28px}
+.brand{display:flex;align-items:center;gap:10px;color:var(--text);font-weight:700;font-size:15.5px}
+.brand:hover{text-decoration:none}
+.logo{width:32px;height:32px;border-radius:8px;background:var(--blue);color:#fff;display:grid;place-items:center;font-weight:700;font-size:13px;letter-spacing:-1px}
+.lnav-links{display:flex;gap:22px;margin-right:auto}
+.lnav-links a{color:var(--text2);font-weight:500}
+.lnav-links a:hover{color:var(--text);text-decoration:none}
+.signin-group{display:flex;gap:8px;align-items:center}
+.wrap{max-width:1180px;margin:0 auto;padding:0 24px}
+.hero{display:grid;grid-template-columns:minmax(320px,5fr) minmax(0,7fr);gap:48px;align-items:center;padding:64px 0 72px}
+.hero>*{min-width:0}
+.hero h1{font-size:clamp(32px,4.2vw,46px);line-height:1.12;font-weight:750}
+.hero .sub{font-size:16.5px;color:var(--text2);line-height:1.65;margin:18px 0 28px;max-width:480px}
+.hero-ctas{display:flex;gap:10px;flex-wrap:wrap}
+.hero-note{margin-top:16px;font-size:13px;color:var(--muted)}
+.section{padding:56px 0;border-top:1px solid var(--border)}
+.section h2{font-size:27px;font-weight:700}
+.section .lede{color:var(--text2);font-size:15.5px;margin:10px 0 32px;max-width:620px;line-height:1.65}
+.steps{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+.step{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:20px}
+.step .n{width:26px;height:26px;border-radius:6px;background:var(--blue-50);color:var(--blue-d);font-weight:700;font-size:13px;display:grid;place-items:center;margin-bottom:12px}
+.step h3{font-size:15px;margin-bottom:6px}
+.step p{margin:0;color:var(--text2);font-size:13.5px;line-height:1.6}
+.roles{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.role{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:24px}
+.role h3{font-size:16.5px;margin-bottom:8px}
+.role p{color:var(--text2);font-size:14px;line-height:1.65;margin:0 0 18px}
+.role ul{margin:0 0 20px;padding:0;list-style:none}
+.role li{padding:5px 0 5px 22px;position:relative;color:var(--text2);font-size:13.5px}
+.role li::before{content:"";position:absolute;left:2px;top:11px;width:7px;height:7px;border-radius:2px;background:var(--blue)}
+.lfooter{border-top:1px solid var(--border);padding:28px 0 40px;color:var(--muted);font-size:13px;display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
+
+/* ---------- workspace (code + output) ---------- */
+.ws{border:1px solid var(--border-d);border-radius:10px;overflow:hidden;background:var(--surface)}
+.ws-bar{display:flex;align-items:center;gap:8px;padding:8px 12px;border-bottom:1px solid var(--border);background:var(--surface);flex-wrap:wrap}
+.ws-bar .file{font-weight:600;font-size:13.5px;margin-right:auto;display:flex;align-items:center;gap:8px;min-width:0}
+.ws-bar .file span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dot{width:9px;height:9px;border-radius:50%;background:var(--border-d);flex:none}
+.seg{display:inline-flex;border:1px solid var(--border-d);border-radius:6px;overflow:hidden}
+.seg button{padding:4px 11px;font-size:12.5px;font-weight:600;color:var(--text2);background:var(--surface)}
+.seg button.active{background:var(--blue-50);color:var(--blue-d)}
+.ws-body{display:flex;height:520px}
+.ws.tall .ws-body{height:calc(100vh - 270px);min-height:420px}
+.pane{display:flex;flex-direction:column;min-width:0;overflow:hidden}
+.pane-head{padding:7px 12px;font-size:12px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--muted);border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;background:var(--bg)}
+.pane-head button{font-size:12px;font-weight:600;color:var(--blue-d);text-transform:none;letter-spacing:0}
+.code-scroll{flex:1;overflow:auto;background:var(--code-bg)}
+.code-scroll pre{margin:0;padding:14px 0;font:13px/1.65 "JetBrains Mono",ui-monospace,Consolas,monospace;color:#e2e8f0;min-width:max-content}
+.code-scroll.wrap pre{white-space:pre-wrap;word-break:break-word;min-width:0}
+.ln{display:inline-block;width:44px;padding-right:14px;text-align:right;color:#475569;user-select:none}
+.tok-tag{color:#7dd3fc}.tok-attr{color:#fbbf24}.tok-str{color:#86efac}.tok-com{color:#64748b;font-style:italic}.tok-pun{color:#94a3b8}
+.divider{width:5px;flex:none;background:var(--border);cursor:col-resize;transition:background .15s}
+.divider:hover,.divider.drag{background:var(--blue)}
+.out-wrap{flex:1;overflow:auto;background:#e8edf3;display:flex;justify-content:center}
+.out-wrap iframe{border:0;background:#fff;width:100%;height:100%;flex:none}
+.out-wrap.mobile iframe{width:390px;max-width:100%;box-shadow:0 0 0 1px var(--border-d)}
+.ws-tabs{display:none}
+
+/* ---------- portal shell ---------- */
+.shell{display:flex;min-height:100vh}
+.sidebar{width:240px;flex:none;background:var(--surface);border-right:1px solid var(--border);display:flex;flex-direction:column;position:sticky;top:0;height:100vh;z-index:60}
+.side-brand{height:64px;display:flex;align-items:center;gap:10px;padding:0 18px;border-bottom:1px solid var(--border)}
+.side-role{padding:14px 18px 6px;font-size:11.5px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--muted)}
+.side-nav{padding:6px 10px;display:flex;flex-direction:column;gap:2px}
+.side-nav a{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:6px;color:var(--text2);font-weight:500;font-size:14px}
+.side-nav a:hover{background:var(--bg);color:var(--text);text-decoration:none}
+.side-nav a.active{background:var(--blue-50);color:var(--blue-d);font-weight:600}
+.side-nav svg{flex:none}
+.side-foot{margin-top:auto;padding:14px 18px;border-top:1px solid var(--border);font-size:13px;color:var(--text2)}
+.side-foot b{color:var(--text);display:block;font-size:13.5px}
+.main{flex:1;min-width:0;display:flex;flex-direction:column}
+.topbar{height:64px;background:var(--surface);border-bottom:1px solid var(--border);display:flex;align-items:center;gap:14px;padding:0 28px;position:sticky;top:0;z-index:40}
+.topbar h1{font-size:17px;font-weight:650}
+.topbar .spacer{flex:1}
+.menu-btn{display:none;padding:7px;border:1px solid var(--border-d);border-radius:6px;background:var(--surface)}
+.content{padding:26px 28px 48px;max-width:1180px;width:100%;margin:0 auto}
+.page-head{margin-bottom:20px}
+.page-head h2{font-size:21px;font-weight:700}
+.page-head p{color:var(--text2);margin:5px 0 0;font-size:14px}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:14px}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:18px;text-align:left;width:100%;transition:border-color .15s ease-out}
+.card:hover{border-color:var(--blue)}
+.card .tag{font-size:11.5px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--blue)}
+.card b{display:block;font-size:15.5px;margin:6px 0 4px;word-break:break-word}
+.card .path{font-size:12.5px;color:var(--muted);word-break:break-all}
+.card .go{margin-top:12px;font-size:13px;font-weight:600;color:var(--blue-d)}
+.stat-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:14px;margin-bottom:22px}
+.stat{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:18px}
+.stat b{font-size:27px;display:block;line-height:1.15;letter-spacing:-.02em}
+.stat span{color:var(--text2);font-size:13px}
+.panel{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:20px;margin-bottom:18px}
+.panel h3{font-size:15.5px;margin-bottom:6px}
+.hint{font-size:13px;color:var(--text2);line-height:1.65}
+.row{display:flex;gap:12px;flex-wrap:wrap;align-items:end}
+.toolbar{display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin-bottom:16px}
+.toolbar .search{flex:1;min-width:200px;max-width:360px}
+table{width:100%;border-collapse:collapse;background:var(--surface);border:1px solid var(--border);border-radius:10px;overflow:hidden}
+th{font-size:12px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);text-align:left;padding:11px 16px;border-bottom:1px solid var(--border);background:var(--bg)}
+td{padding:0 16px;height:52px;border-bottom:1px solid var(--border);vertical-align:middle}
+tr:last-child td{border-bottom:0}
+tbody tr{transition:background .12s}
+tbody tr:hover{background:var(--bg)}
+.empty{background:var(--surface);border:1px dashed var(--border-d);border-radius:10px;padding:40px 24px;text-align:center;color:var(--text2)}
+.empty b{color:var(--text);font-size:15.5px;display:block;margin-bottom:6px}
+.empty .btn{margin-top:16px}
+.skel{height:120px;border-radius:10px;border:1px solid var(--border);background:linear-gradient(100deg,#f1f5f9 40%,#fff 50%,#f1f5f9 60%);background-size:200% 100%;animation:sh 1.2s infinite}
+@keyframes sh{to{background-position:-200% 0}}
+.progress{height:8px;background:var(--blue-100);border-radius:99px;overflow:hidden}
+.progress i{display:block;height:100%;background:var(--blue);border-radius:99px;transition:width .2s ease-out}
+.crumbs{font-size:13px;color:var(--muted);margin-bottom:14px;display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.crumbs button{color:var(--blue-d);font-weight:600;padding:0;font-size:13px}
+.file-row{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:11px 14px;background:var(--surface);border:1px solid var(--border);border-radius:8px;margin-bottom:8px;transition:border-color .15s}
+.file-row:hover{border-color:var(--blue)}
+.file-row b{font-size:14px}
+.file-row .path{font-size:12.5px;color:var(--muted)}
+.file-row .right{margin-left:auto;display:flex;gap:8px;align-items:center;flex:none}
+
+/* modal */
+.overlay{position:fixed;inset:0;background:rgba(15,23,42,.5);display:none;place-items:center;z-index:100;padding:18px}
+.overlay.open{display:grid}
+.modal{background:var(--surface);border-radius:10px;padding:26px;max-width:440px;width:100%;box-shadow:0 20px 50px rgba(15,23,42,.25)}
+.modal h2{font-size:18px;margin-bottom:8px}
+.modal input{width:100%}
+.scrim{display:none}
+
+@media(max-width:1020px){
+  .hero{grid-template-columns:1fr;gap:36px;padding:44px 0 52px}
+  .steps{grid-template-columns:repeat(2,1fr)}
+  .roles{grid-template-columns:1fr}
+}
+@media(max-width:860px){
+  .sidebar{position:fixed;left:0;top:0;transform:translateX(-100%);transition:transform .2s ease-out;box-shadow:0 0 40px rgba(15,23,42,.2)}
+  .sidebar.open{transform:none}
+  .scrim{display:block;position:fixed;inset:0;background:rgba(15,23,42,.45);z-index:55;opacity:0;pointer-events:none;transition:opacity .2s}
+  .scrim.open{opacity:1;pointer-events:auto}
+  .menu-btn{display:inline-flex}
+  .content{padding:20px 16px 40px}
+  .topbar{padding:0 16px}
+  .lnav-links{display:none}
+  .signin-group .btn.ghost{display:none}
+  .ws-body{flex-direction:column;height:560px}
+  .ws.tall .ws-body{height:calc(100vh - 240px)}
+  .divider{display:none}
+  .pane{flex:1}
+  .ws-tabs{display:inline-flex}
+  .ws[data-tab="code"] .pane-out{display:none}
+  .ws[data-tab="output"] .pane-code{display:none}
+  .steps{grid-template-columns:1fr}
+  td,th{padding-left:12px;padding-right:12px}
+}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div class="overlay" id="tokenOverlay">
+  <div class="modal" role="dialog" aria-labelledby="tokenTitle">
+    <h2 id="tokenTitle">Teacher / Admin sign in</h2>
+    <p class="hint">Enter your GitHub token. The site will check whether this token has write permission for the class repo
+    (<span class="mono">theeasylearn/frontend55</span>).
+    The token stays only in this browser tab — it is never saved or sent anywhere else.</p>
+    <label for="tokenInput" style="margin-top:14px">GitHub token</label>
+    <input id="tokenInput" type="password" placeholder="github_pat_…" autocomplete="off">
+    <div class="row" style="margin-top:18px">
+      <button class="btn" id="tokenLoginBtn">Sign in</button>
+      <button class="btn ghost" id="tokenCancelBtn">Close</button>
+    </div>
+    <p class="hint" style="margin-top:14px">To create a token: GitHub → Settings → Developer settings →
+    Fine-grained tokens → select only the class repo, Contents: Read and write.</p>
+  </div>
+</div>
+<script>
+/* ================= CONFIG ================= */
+const CONFIG = {
+  repo: 'theeasylearn/frontend55',     // class repo: lessons + data files
+  lessonPath: 'web-development/html',   // daily lesson code
+  studentsFile: 'students.json',
+  teachersFile: 'teachers.json',
+  evaluationsFile: 'evaluations.json'
+};
+/* ========================================== */
+
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const pretty = n => n.replace(/[-_]/g,' ').replace(/\.html?$/i,'').replace(/\b\w/g, c => c.toUpperCase());
+const store = {
+  get(k, d){ try{ const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; }catch(e){ return d; } },
+  set(k, v){ try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){} }
+};
+let lessons = null, students = null, teachers = null, evaluations = null;
+let msg = null; // {text, kind}
+function flash(text, kind){ msg = text ? {text, kind: kind || ''} : null; }
+function msgHtml(){ return msg ? `<div class="msg ${esc(msg.kind)}" role="status">${esc(msg.text)}</div>` : ''; }
+
+/* ---------- GitHub data layer ----------
+   Primary: GitHub API. Fallback for file listing: jsDelivr data API
+   (GitHub unauthenticated rate limit runs out quickly on a shared IP). */
+async function gh(path, opts){
+  const token = sessionStorage.getItem('adminToken');
+  const headers = Object.assign({'Accept':'application/vnd.github+json'}, opts && opts.headers);
+  if(token) headers['Authorization'] = 'Bearer ' + token;
+  const r = await fetch('https://api.github.com/' + path, Object.assign({}, opts, {headers}));
+  if(!r.ok){
+    const e = new Error(r.status === 403 ? 'GitHub rate limit reached. Please refresh after a short while.' :
+      r.status === 404 ? 'Repository or file not found. Check the name — the repository must be public.' :
+      r.status === 401 ? 'The token is invalid or has expired.' :
+      'GitHub did not respond (' + r.status + ').');
+    e.status = r.status; throw e;
+  }
+  return r.status === 204 ? null : r.json();
+}
+const rawUrl = (repo, path) => `https://raw.githubusercontent.com/${repo}/main/${path.split('/').map(encodeURIComponent).join('/')}`;
+const ghUrl = (repo, path) => `https://github.com/${repo}/blob/main/${path}`;
+
+async function listDir(repo, path){
+  const key = 'dir:' + repo + '/' + path;
+  const hit = sessionStorage.getItem(key);
+  if(hit) return JSON.parse(hit);
+  let items;
+  try{
+    const data = await gh(`repos/${repo}/contents/${path ? path.split('/').map(encodeURIComponent).join('/') : ''}`);
+    items = (Array.isArray(data) ? data : [data]).map(it => ({
+      name: it.name, path: it.path, type: it.type,
+      download_url: it.download_url || rawUrl(repo, it.path), html_url: it.html_url
+    }));
+  }catch(e){
+    if(e.status === 404) throw e;
+    items = await listDirJsdelivr(repo, path); // fallback on rate limit etc.
+  }
+  try{ sessionStorage.setItem(key, JSON.stringify(items)); }catch(e){}
+  return items;
+}
+async function listDirJsdelivr(repo, path){
+  const r = await fetch(`https://data.jsdelivr.com/v1/packages/gh/${repo}@main`);
+  if(!r.ok) throw new Error('Could not load the file list. Check that the repository is public and the name is correct.');
+  const tree = (await r.json()).files || [];
+  let nodes = tree, cur = '';
+  for(const part of (path ? path.split('/') : [])){
+    const dir = nodes.find(n => n.type === 'directory' && n.name === part);
+    if(!dir) throw Object.assign(new Error('Folder not found.'), {status:404});
+    nodes = dir.files || []; cur = cur ? cur + '/' + part : part;
+  }
+  return nodes.map(n => {
+    const p = cur ? cur + '/' + n.name : n.name;
+    return { name: n.name, path: p, type: n.type === 'directory' ? 'dir' : 'file',
+             download_url: rawUrl(repo, p), html_url: ghUrl(repo, p) };
+  });
+}
+async function fetchCode(item){
+  const r = await fetch(item.download_url);
+  if(!r.ok) throw new Error('Could not open the file (' + r.status + ').');
+  return r.text();
+}
+async function loadJsonFile(file){
+  try{
+    const f = await gh(`repos/${CONFIG.repo}/contents/${file}`);
+    const data = JSON.parse(decodeURIComponent(escape(atob(f.content.replace(/\n/g,'')))));
+    return Array.isArray(data) ? data : [];
+  }catch(e){
+    if(e.status === 404) return [];           // file does not exist yet = empty list
+    try{                                       // rate limit: read raw
+      const r = await fetch(rawUrl(CONFIG.repo, file) + '?t=' + Date.now());
+      if(r.ok){ const d = await r.json(); return Array.isArray(d) ? d : []; }
+      if(r.status === 404) return [];
+    }catch(e2){}
+    throw e;
+  }
+}
+async function saveJsonFile(file, data, message){
+  if(!sessionStorage.getItem('adminToken')) throw new Error('Please sign in as teacher/admin first.');
+  let sha;
+  try{ sha = (await gh(`repos/${CONFIG.repo}/contents/${file}`)).sha; }
+  catch(e){ if(e.status !== 404) throw e; }
+  await gh(`repos/${CONFIG.repo}/contents/${file}`, {
+    method: 'PUT', headers: {'Content-Type':'application/json'},
+    body: JSON.stringify({ message,
+      content: btoa(unescape(encodeURIComponent(JSON.stringify(data, null, 2)))),
+      ...(sha ? {sha} : {}) })
+  });
+}
+async function loadLessons(force){
+  if(lessons && !force) return lessons;
+  const items = await listDir(CONFIG.repo, CONFIG.lessonPath);
+  lessons = items.filter(i => i.type === 'file' && /\.html?$/i.test(i.name))
+    .sort((a,b) => a.path.localeCompare(b.path, undefined, {numeric:true}));
+  return lessons;
+}
+async function loadAll(force){
+  const [s, t, ev] = await Promise.all([
+    students && !force ? students : loadJsonFile(CONFIG.studentsFile).catch(() => []),
+    teachers && !force ? teachers : loadJsonFile(CONFIG.teachersFile).catch(() => []),
+    evaluations && !force ? evaluations : loadJsonFile(CONFIG.evaluationsFile).catch(() => [])
+  ]);
+  students = s; teachers = t; evaluations = ev;
+  return {students, teachers, evaluations};
+}
+const evalFor = (repo, path) => (evaluations || []).find(e => e.studentRepo === repo && e.path === path);
+
+/* ---------- auth (no fake auth) ---------- */
+const isStaff = () => !!sessionStorage.getItem('adminToken');
+async function verifyToken(token){
+  sessionStorage.setItem('adminToken', token);
+  try{
+    const repo = await gh(`repos/${CONFIG.repo}`);
+    if(!repo.permissions || !repo.permissions.push) throw new Error('nopush');
+    return true;
+  }catch(e){ sessionStorage.removeItem('adminToken'); throw e; }
+}
+function openTokenModal(after){
+  const ov = $('#tokenOverlay'); ov.classList.add('open');
+  $('#tokenInput').value = ''; $('#tokenInput').focus();
+  $('#tokenCancelBtn').onclick = () => ov.classList.remove('open');
+  ov.onclick = e => { if(e.target === ov) ov.classList.remove('open'); };
+  $('#tokenLoginBtn').onclick = async () => {
+    const token = $('#tokenInput').value.trim();
+    if(!token) return;
+    const btn = $('#tokenLoginBtn'); btn.disabled = true; btn.textContent = 'Checking…';
+    try{
+      await verifyToken(token);
+      ov.classList.remove('open');
+      flash('Signed in. Write permission for the class repo confirmed.', 'good');
+      if(after) after(); else render();
+    }catch(e){
+      flash(e.message === 'nopush'
+        ? 'This token does not have write permission for the class repo, so sign-in was not completed.'
+        : 'Sign-in failed: ' + e.message, 'bad');
+      ov.classList.remove('open'); render();
+    }
+    btn.disabled = false; btn.textContent = 'Sign in';
+  };
+}
+function staffGate(role){
+  return `<div class="empty"><b>Sign in required for the ${role} portal</b>
+    This section is for teachers/admins only. Sign-in uses a GitHub token —
+    the site first checks that the token has write permission for the class repo.
+    <br><button class="btn" onclick="openTokenModal()">Sign in with GitHub token</button></div>`;
+}
+
+/* ---------- code highlighting (simple, safe) ---------- */
+function highlight(code){
+  const tokenRe = /(<!--[\s\S]*?-->)|(<\/?[a-zA-Z][^>]*?>)|("(?:[^"\\]|\\.)*"|'(?:[^'\\]|\\.)*')/g;
+  let out = '', last = 0, m;
+  const escText = s => esc(s);
+  while((m = tokenRe.exec(code))){
+    out += escText(code.slice(last, m.index));
+    if(m[1]) out += `<span class="tok-com">${esc(m[1])}</span>`;
+    else if(m[2]){
+      const tag = m[2].replace(/("[^"]*"|'[^']*')|([a-zA-Z-]+)(=)|(<\/?[a-zA-Z][\w-]*|\/?>)/g,
+        (mm, str, attr, eq, pun) => str ? `<span class="tok-str">${esc(str)}</span>`
+          : attr ? `<span class="tok-attr">${esc(attr)}</span>=`
+          : `<span class="tok-tag">${esc(pun)}</span>`);
+      out += tag;
+    }
+    else out += `<span class="tok-str">${esc(m[3])}</span>`;
+    last = m.index + m[0].length;
+  }
+  out += escText(code.slice(last));
+  return out.split('\n').map((l, i) => `<span class="ln">${i+1}</span>${l}`).join('\n');
+}
+function srcdocWithBase(code, repo, path){
+  const dir = path.includes('/') ? path.slice(0, path.lastIndexOf('/') + 1) : '';
+  const base = `<base href="https://raw.githubusercontent.com/${repo}/main/${dir}">`;
+  if(/<head[^>]*>/i.test(code)) return code.replace(/<head[^>]*>/i, h => h + base);
+  if(/<html[^>]*>/i.test(code)) return code.replace(/<html[^>]*>/i, h => h + '<head>' + base + '</head>');
+  return base + code;
+}
+
+/* ---------- workspace component ---------- */
+let wsState = {};
+async function mountWorkspace(el, {repo, item, tall, extraBar}){
+  el.innerHTML = `<div class="ws ${tall ? 'tall' : ''}" data-tab="output">
+    <div class="ws-bar">
+      <span class="dot"></span><span class="dot"></span><span class="dot"></span>
+      <div class="file"><span class="mono">${esc(item.path)}</span></div>
+      <span class="seg ws-tabs"><button data-wstab="code">Code</button><button data-wstab="output" class="active">Output</button></span>
+      <span class="seg"><button data-vp="desktop" class="active">Desktop</button><button data-vp="mobile">Mobile</button></span>
+      ${extraBar || ''}
+      <a class="btn ghost sm" href="${esc(item.html_url || ghUrl(repo, item.path))}" target="_blank" rel="noopener">GitHub</a>
+    </div>
+    <div class="ws-body">
+      <div class="pane pane-code" style="flex:1">
+        <div class="pane-head">Code <span><button data-act="wrap">Wrap</button> · <button data-act="copy">Copy</button></span></div>
+        <div class="code-scroll"><pre>Loading code…</pre></div>
+      </div>
+      <div class="divider" title="Drag to resize"></div>
+      <div class="pane pane-out" style="flex:1">
+        <div class="pane-head">Live output <button data-act="reload">Reload</button></div>
+        <div class="out-wrap"><iframe sandbox="allow-scripts" title="Live output"></iframe></div>
+      </div>
+    </div></div>`;
+  const ws = el.querySelector('.ws');
+  ws.querySelectorAll('[data-wstab]').forEach(b => b.onclick = () => {
+    ws.dataset.tab = b.dataset.wstab;
+    ws.querySelectorAll('[data-wstab]').forEach(x => x.classList.toggle('active', x === b));
+  });
+  ws.querySelectorAll('[data-vp]').forEach(b => b.onclick = () => {
+    ws.querySelector('.out-wrap').classList.toggle('mobile', b.dataset.vp === 'mobile');
+    ws.querySelectorAll('[data-vp]').forEach(x => x.classList.toggle('active', x === b));
+  });
+  const divider = ws.querySelector('.divider'), codePane = ws.querySelector('.pane-code'), outPane = ws.querySelector('.pane-out');
+  divider.addEventListener('pointerdown', e => {
+    divider.classList.add('drag'); divider.setPointerCapture(e.pointerId);
+    const body = ws.querySelector('.ws-body'), rect = body.getBoundingClientRect();
+    const move = ev => {
+      const pct = Math.min(80, Math.max(20, (ev.clientX - rect.left) / rect.width * 100));
+      codePane.style.flex = pct; outPane.style.flex = 100 - pct;
+    };
+    const up = () => { divider.classList.remove('drag');
+      divider.removeEventListener('pointermove', move); divider.removeEventListener('pointerup', up); };
+    divider.addEventListener('pointermove', move); divider.addEventListener('pointerup', up);
+  });
+  let code = '';
+  const iframe = ws.querySelector('iframe');
+  const run = () => { iframe.srcdoc = srcdocWithBase(code, repo, item.path); };
+  ws.querySelector('[data-act="reload"]').onclick = run;
+  ws.querySelector('[data-act="wrap"]').onclick = () => ws.querySelector('.code-scroll').classList.toggle('wrap');
+  ws.querySelector('[data-act="copy"]').onclick = ev => {
+    navigator.clipboard.writeText(code); ev.target.textContent = 'Copied';
+    setTimeout(() => ev.target.textContent = 'Copy', 1400);
+  };
+  try{
+    code = await fetchCode(item);
+    wsState = {repo, item, code};
+    ws.querySelector('.code-scroll pre').innerHTML = code.trim() ? highlight(code) : '(this file is empty)';
+    run();
+  }catch(e){
+    ws.querySelector('.code-scroll pre').textContent = 'Could not load code: ' + e.message;
+  }
+  return ws;
+}
+const skel = n => `<div class="cards">${'<div class="skel"></div>'.repeat(n)}</div>`;
+const ICON = {
+  grid:'<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>',
+  book:'<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V4a2 2 0 0 0-2-2H6.5A2.5 2.5 0 0 0 4 4.5v15z"/><path d="M4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5"/></svg>',
+  code:'<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m8 6-6 6 6 6M16 6l6 6-6 6"/></svg>',
+  send:'<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m22 2-7 20-4-9-9-4z"/><path d="M22 2 11 13"/></svg>',
+  check:'<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="m8.5 12.5 2.5 2.5 5-5.5"/></svg>',
+  users:'<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.2 3.4-5 6.5-5s5.7 1.8 6.5 5M16 4.6a3.5 3.5 0 0 1 0 6.8M17.5 15.3c2 .6 3.5 2.2 4 4.7"/></svg>',
+  inbox:'<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 12h-6l-2 3h-4l-2-3H2"/><path d="M5.5 5.1 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.5-6.9A2 2 0 0 0 16.7 4H7.3a2 2 0 0 0-1.8 1.1z"/></svg>',
+  gear:'<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.9 2.9l-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.2a1.7 1.7 0 0 0-1-1.5 1.7 1.7 0 0 0-1.9.3l-.1.1a2 2 0 1 1-2.9-2.9l.1-.1a1.7 1.7 0 0 0 .3-1.9 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.2a1.7 1.7 0 0 0 1.5-1 1.7 1.7 0 0 0-.3-1.9l-.1-.1a2 2 0 1 1 2.9-2.9l.1.1a1.7 1.7 0 0 0 1.9.3h0a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.2a1.7 1.7 0 0 0 1 1.5h0a1.7 1.7 0 0 0 1.9-.3l.1-.1a2 2 0 1 1 2.9 2.9l-.1.1a1.7 1.7 0 0 0-.3 1.9v0a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.2a1.7 1.7 0 0 0-1.4 1z"/></svg>',
+  home:'<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m3 10 9-7 9 7v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>'
+};
+</script>
+<script>
+/* ================= LANDING ================= */
+async function viewLanding(app){
+  app.innerHTML = `
+  <header class="lnav"><div class="lnav-in">
+    <a class="brand" href="#/"><span class="logo">&lt;/&gt;</span>Teaching Project</a>
+    <nav class="lnav-links">
+      <a href="#lessons-sec">Lessons</a><a href="#how">How it works</a><a href="#portals">Portals</a>
+    </nav>
+    <div class="signin-group">
+      <a class="btn ghost sm" href="#/student">Student</a>
+      <a class="btn ghost sm" href="#/teacher">Teacher</a>
+      <a class="btn sm" href="#/admin">Admin</a>
+    </div>
+  </div></header>
+  <div class="wrap">
+    ${msgHtml()}
+    <section class="hero">
+      <div>
+        <span class="badge">Daily code class</span>
+        <h1 style="margin-top:16px">Code every day,<br>with live output.</h1>
+        <p class="sub">The teacher's daily lesson is here with code and output side by side.
+        Students push their practicals to GitHub, and the teacher checks them here
+        and gives marks and remarks. Everything in one place, no files to send around.</p>
+        <div class="hero-ctas">
+          <a class="btn lg" href="#/student/lessons">View lessons</a>
+          <a class="btn ghost lg" href="#how">How it works</a>
+        </div>
+        <p class="hero-note">Code comes live from GitHub — the teacher pushes, the lesson appears here.</p>
+      </div>
+      <div id="heroPreview">${skel(1)}</div>
+    </section>
+
+    <section class="section" id="how">
+      <h2>How it works</h2>
+      <p class="lede">The whole class flow takes four steps. No files floating around on WhatsApp —
+      everyone's code lives on GitHub and shows up live here.</p>
+      <div class="steps">
+        <div class="step"><div class="n">1</div><h3>Teacher pushes the lesson</h3>
+          <p>The daily lesson is pushed to the class repo and appears on the site with code + live output.</p></div>
+        <div class="step"><div class="n">2</div><h3>Student does the practical</h3>
+          <p>The student studies the lesson, builds the practical in their own GitHub repo, and pushes it.</p></div>
+        <div class="step"><div class="n">3</div><h3>Teacher checks it</h3>
+          <p>Every student's code and output opens in the teacher portal. Marks and remarks are saved right there.</p></div>
+        <div class="step"><div class="n">4</div><h3>Student improves it</h3>
+          <p>The student sees marks and remarks in their portal, fixes the code, pushes again, and the teacher checks it once more.</p></div>
+      </div>
+    </section>
+
+    <section class="section" id="portals">
+      <h2>Three portals, one system</h2>
+      <p class="lede">Student, teacher and admin each have their own portal, and all three share
+      the same class data. When the admin adds a student, they appear in the teacher queue;
+      when the teacher gives marks, they appear in the student's feedback.</p>
+      <div class="roles">
+        <div class="role"><h3>Student portal</h3>
+          <p>Lessons, your practicals and teacher feedback — all in one place.</p>
+          <ul><li>Daily lesson code + live output</li><li>Connect your repo, submit practicals</li>
+          <li>View marks and remarks</li><li>Track your progress</li></ul>
+          <a class="btn soft" href="#/student">Open student portal</a></div>
+        <div class="role"><h3>Teacher portal</h3>
+          <p>Check every student's work and evaluate it from one place.</p>
+          <ul><li>Submission queue</li><li>Student code + output, live</li>
+          <li>Save marks, status and remarks</li><li>Send to the student via GitHub Issue</li></ul>
+          <a class="btn soft" href="#/teacher">Open teacher portal</a></div>
+        <div class="role"><h3>Admin panel</h3>
+          <p>Class lists and settings stay in the admin's hands.</p>
+          <ul><li>Students add / edit / remove</li><li>Teacher list</li>
+          <li>Class overview — lessons, students, evaluations</li><li>Repo settings</li></ul>
+          <a class="btn soft" href="#/admin">Open admin panel</a></div>
+      </div>
+    </section>
+
+    <section class="section" id="lessons-sec">
+      <h2>Current lessons</h2>
+      <p class="lede">This list comes live from the class repo. Click any lesson —
+      its code and output open in the student portal.</p>
+      <div id="landingLessons">${skel(4)}</div>
+    </section>
+    <footer class="lfooter">
+      <span>Teaching Project — learn every day, code every day.</span>
+      <span>Lessons: <a href="https://github.com/${CONFIG.repo}" target="_blank" rel="noopener">${CONFIG.repo}</a></span>
+    </footer>
+  </div>`;
+  try{
+    const list = await loadLessons();
+    const preview = $('#heroPreview');
+    if(preview && list.length) mountWorkspace(preview, {repo: CONFIG.repo, item: list[0]});
+    const box = $('#landingLessons');
+    if(box) box.innerHTML = list.length ? `<div class="cards">${list.map((l,i) => `
+      <button class="card" onclick="location.hash='#/student/lesson/${i}'">
+        <span class="tag">Lesson ${i+1}</span><b>${esc(pretty(l.name))}</b>
+        <span class="path mono">${esc(l.path)}</span><div class="go">Code + live output →</div>
+      </button>`).join('')}</div>`
+      : `<div class="empty"><b>No lessons yet</b>When the teacher pushes the first lesson, it will appear here.</div>`;
+  }catch(e){
+    const box = $('#landingLessons');
+    if(box) box.innerHTML = `<div class="empty"><b>Lessons could not be loaded</b>${esc(e.message)}
+      <br><button class="btn" onclick="lessons=null;render()">Try again</button></div>`;
+    const preview = $('#heroPreview');
+    if(preview) preview.innerHTML = `<div class="empty"><b>Preview could not be loaded</b>${esc(e.message)}</div>`;
+  }
+}
+
+/* ================= PORTAL SHELL ================= */
+function shell({role, title, nav, active, foot, content}){
+  return `<div class="shell">
+    <div class="scrim" id="scrim" onclick="toggleSide(false)"></div>
+    <aside class="sidebar" id="sidebar">
+      <a class="side-brand brand" href="#/"><span class="logo">&lt;/&gt;</span>Teaching Project</a>
+      <div class="side-role">${esc(role)} portal</div>
+      <nav class="side-nav">${nav.map(n => `
+        <a href="${n.href}" class="${n.id === active ? 'active' : ''}">${ICON[n.icon] || ''}${esc(n.label)}</a>`).join('')}
+        <a href="#/">${ICON.home}Back to website</a>
+      </nav>
+      <div class="side-foot">${foot}</div>
+    </aside>
+    <div class="main">
+      <header class="topbar">
+        <button class="menu-btn" onclick="toggleSide(true)" aria-label="Menu">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+        </button>
+        <h1>${esc(title)}</h1><div class="spacer"></div>
+        <span class="badge grey">${esc(role)}</span>
+      </header>
+      <div class="content">${msgHtml()}<div id="page">${content}</div></div>
+    </div>
+  </div>`;
+}
+function toggleSide(open){
+  $('#sidebar').classList.toggle('open', open);
+  $('#scrim').classList.toggle('open', open);
+}
+const STUDENT_NAV = [
+  {id:'dashboard', label:'Dashboard', href:'#/student', icon:'grid'},
+  {id:'lessons', label:'Lessons', href:'#/student/lessons', icon:'book'},
+  {id:'practicals', label:'My practical', href:'#/student/practicals', icon:'code'},
+  {id:'feedback', label:'Marks & feedback', href:'#/student/feedback', icon:'check'}
+];
+const TEACHER_NAV = [
+  {id:'dashboard', label:'Dashboard', href:'#/teacher', icon:'grid'},
+  {id:'queue', label:'Submission queue', href:'#/teacher/queue', icon:'inbox'},
+  {id:'students', label:'Students', href:'#/teacher/students', icon:'users'},
+  {id:'lessons', label:'Lessons', href:'#/teacher/lessons', icon:'book'}
+];
+const ADMIN_NAV = [
+  {id:'overview', label:'Overview', href:'#/admin', icon:'grid'},
+  {id:'students', label:'Students', href:'#/admin/students', icon:'users'},
+  {id:'teachers', label:'Teachers', href:'#/admin/teachers', icon:'users'},
+  {id:'settings', label:'Settings', href:'#/admin/settings', icon:'gear'}
+];
+function studentFoot(){
+  const me = store.get('tp_student', null);
+  return me ? `<b>${esc(me.name)}</b><span class="mono">${esc(me.repo)}</span>`
+            : `<b>Student</b>Add your name and repo on the practical page`;
+}
+function staffFoot(){
+  return isStaff()
+    ? `<b>Teacher / Admin</b>Signed in with GitHub<br><button class="btn ghost sm" style="margin-top:8px" onclick="staffLogout()">Sign out</button>`
+    : `<b>Teacher / Admin</b>Not signed in<br><button class="btn soft sm" style="margin-top:8px" onclick="openTokenModal()">Sign in</button>`;
+}
+function staffLogout(){ sessionStorage.removeItem('adminToken'); flash('Signed out.', 'good'); render(); }
+
+/* ================= STUDENT PORTAL ================= */
+async function viewStudent(app, page, arg){
+  const titles = {dashboard:'Dashboard', lessons:'Lessons', lesson:'Lesson workspace',
+    practicals:'My practical', feedback:'Marks & feedback'};
+  app.innerHTML = shell({role:'Student', title:titles[page] || 'Student', nav:STUDENT_NAV,
+    active: page === 'lesson' ? 'lessons' : page, foot:studentFoot(), content: skel(3)});
+  const el = $('#page');
+  try{
+    if(page === 'dashboard') await studentDashboard(el);
+    else if(page === 'lessons') await studentLessons(el);
+    else if(page === 'lesson') await lessonWorkspace(el, +arg, '#/student');
+    else if(page === 'practicals') await studentPracticals(el);
+    else if(page === 'feedback') await studentFeedback(el);
+  }catch(e){ el.innerHTML = errBox(e); }
+}
+function errBox(e){
+  return `<div class="empty"><b>Something could not be loaded</b>${esc(e.message)}
+    <br><button class="btn" onclick="render()">Try again</button></div>`;
+}
+async function studentDashboard(el){
+  const [list] = await Promise.all([loadLessons(), loadAll()]);
+  const me = store.get('tp_student', null);
+  const done = store.get('tp_done', []);
+  const latest = list[list.length - 1];
+  const myEvals = me ? evaluations.filter(e => e.studentRepo === me.repo) : [];
+  const pct = list.length ? Math.round(done.filter(p => list.some(l => l.path === p)).length / list.length * 100) : 0;
+  el.innerHTML = `
+    <div class="page-head"><h2>${me ? 'Hello, ' + esc(me.name) : 'Student dashboard'}</h2>
+      <p>Today's lesson, your progress and teacher feedback — all here.</p></div>
+    <div class="stat-grid">
+      <div class="stat"><b>${list.length}</b><span>Lessons available</span></div>
+      <div class="stat"><b>${done.length}</b><span>Lessons complete</span></div>
+      <div class="stat"><b>${myEvals.length}</b><span>Evaluations received</span></div>
+      <div class="stat"><b>${pct}%</b><span>Progress</span>
+        <div class="progress" style="margin-top:10px"><i style="width:${pct}%"></i></div></div>
+    </div>
+    ${latest ? `<div class="panel"><h3>Today's lesson — ${esc(pretty(latest.name))}</h3>
+      <p class="hint mono">${esc(latest.path)}</p>
+      <div id="todayWs" style="margin-top:14px"></div>
+      <div class="row" style="margin-top:14px">
+        <a class="btn" href="#/student/lesson/${list.length - 1}">Open in workspace</a>
+        <a class="btn ghost" href="#/student/lessons">All lessons</a>
+      </div></div>`
+    : `<div class="empty"><b>No lessons yet</b>When the teacher pushes a lesson, it will appear here.</div>`}
+    ${!me ? `<div class="panel"><h3>Add your name and repo</h3>
+      <p class="hint">Add your name and GitHub repo (owner/repo) to submit practicals and see your marks.
+      This is saved only in your browser.</p>
+      <div class="row" style="margin-top:12px">
+        <div style="flex:1;min-width:160px"><label>Your name</label><input id="meName" style="width:100%" placeholder="e.g. Rahul"></div>
+        <div style="flex:2;min-width:220px"><label>GitHub repo (owner/repo)</label><input id="meRepo" style="width:100%" placeholder="e.g. rahul123/my-practical"></div>
+        <button class="btn" onclick="saveMe()">Save</button>
+      </div></div>` : ''}`;
+  if(latest) mountWorkspace($('#todayWs'), {repo: CONFIG.repo, item: latest});
+}
+function saveMe(){
+  const name = $('#meName').value.trim();
+  const repo = $('#meRepo').value.trim().replace(/^https:\/\/github\.com\//,'').replace(/\/$/,'');
+  if(!name || !/^[^/\s]+\/[^/\s]+$/.test(repo)){ flash('Please enter your name and repo (owner/repo) correctly.', 'bad'); render(); return; }
+  store.set('tp_student', {name, repo});
+  flash('Saved, ' + name + '. Now submit your work from the practical page.', 'good');
+  render();
+}
+async function studentLessons(el){
+  const list = await loadLessons();
+  const done = store.get('tp_done', []);
+  el.innerHTML = `
+    <div class="page-head"><h2>Lessons</h2><p>Straight from the teacher's GitHub code — a new lesson appears here as soon as it is pushed.</p></div>
+    <div class="toolbar"><input class="search" id="lessonSearch" type="search" placeholder="Search lessons…"></div>
+    <div id="lessonGrid"></div>`;
+  const draw = () => {
+    const q = $('#lessonSearch').value.trim().toLowerCase();
+    const rows = list.map((l, i) => ({l, i})).filter(({l}) => !q || (l.name + l.path).toLowerCase().includes(q));
+    $('#lessonGrid').innerHTML = rows.length ? `<div class="cards">${rows.map(({l, i}) => `
+      <button class="card" onclick="location.hash='#/student/lesson/${i}'">
+        <span class="tag">Lesson ${i+1}</span><b>${esc(pretty(l.name))}</b>
+        <span class="path mono">${esc(l.path)}</span>
+        ${done.includes(l.path) ? '<div style="margin-top:10px"><span class="badge ok">Complete</span></div>' : ''}
+        <div class="go">Code + live output →</div>
+      </button>`).join('')}</div>`
+      : `<div class="empty"><b>No lessons found</b>Try a different search.</div>`;
+  };
+  $('#lessonSearch').oninput = draw; draw();
+}
+async function lessonWorkspace(el, idx, base){
+  const list = await loadLessons();
+  const item = list[idx];
+  if(!item){ el.innerHTML = `<div class="empty"><b>This lesson was not found</b><a class="btn" href="${base}/lessons">Back to lessons</a></div>`; return; }
+  const done = store.get('tp_done', []);
+  const isDone = done.includes(item.path);
+  el.innerHTML = `
+    <div class="crumbs"><button onclick="location.hash='${base}/lessons'">Lessons</button> / <span>${esc(pretty(item.name))}</span></div>
+    <div class="page-head"><h2>Lesson ${idx+1} — ${esc(pretty(item.name))}</h2>
+      <p>Code on the left, its live output on the right. Drag the divider to resize.</p></div>
+    <div id="wsBox"></div>
+    <div class="row" style="margin-top:16px;justify-content:space-between">
+      <div class="row">
+        ${idx > 0 ? `<a class="btn ghost" href="${base}/lesson/${idx-1}">← Previous lesson</a>` : ''}
+        ${idx < list.length - 1 ? `<a class="btn ghost" href="${base}/lesson/${idx+1}">Next lesson →</a>` : ''}
+      </div>
+      ${base === '#/student' ? `<button class="btn ${isDone ? 'soft' : ''}" onclick="toggleDone('${esc(item.path)}')">
+        ${isDone ? 'Completed — undo' : 'Mark lesson complete'}</button>` : ''}
+    </div>`;
+  mountWorkspace($('#wsBox'), {repo: CONFIG.repo, item, tall: true});
+}
+function toggleDone(path){
+  let done = store.get('tp_done', []);
+  done = done.includes(path) ? done.filter(p => p !== path) : [...done, path];
+  store.set('tp_done', done); render();
+}
+</script>
+<script>
+async function studentPracticals(el){
+  const me = store.get('tp_student', null);
+  el.innerHTML = `
+    <div class="page-head"><h2>My practical</h2>
+      <p>Connect your GitHub repo, view your files' code + output, and submit to the teacher.</p></div>
+    <div class="panel"><h3>Your details</h3>
+      <p class="hint">This is saved only in your browser. Your practical code stays in your GitHub repo.</p>
+      <div class="row" style="margin-top:12px">
+        <div style="flex:1;min-width:160px"><label>Your name</label>
+          <input id="meName" style="width:100%" value="${esc(me?.name || '')}" placeholder="e.g. Rahul"></div>
+        <div style="flex:2;min-width:220px"><label>GitHub repo (owner/repo)</label>
+          <input id="meRepo" style="width:100%" value="${esc(me?.repo || '')}" placeholder="e.g. rahul123/my-practical"></div>
+        <button class="btn" onclick="saveMe()">Save</button>
+      </div></div>
+    <div id="myFiles">${me ? skel(2) : `<div class="empty"><b>Connect your repo first</b>Save your name and repo above, and your files will appear here.</div>`}</div>
+    <div id="myWs" style="margin-top:18px"></div>
+    <div id="mySubs" style="margin-top:18px"></div>`;
+  renderMySubs();
+  if(me) browseRepo($('#myFiles'), me.repo, '', item => openMyFile(me, item));
+}
+function renderMySubs(){
+  const subs = store.get('tp_subs', []);
+  const box = $('#mySubs'); if(!box) return;
+  box.innerHTML = subs.length ? `<div class="panel"><h3>My submissions</h3>
+    <table><thead><tr><th>File</th><th>Submitted on</th><th>Status</th></tr></thead>
+    <tbody>${subs.slice().reverse().map(s => `<tr><td class="mono">${esc(s.path)}</td>
+      <td>${esc(s.when)}</td><td><span class="badge">Sent to teacher</span></td></tr>`).join('')}</tbody></table></div>` : '';
+}
+async function browseRepo(el, repo, path, onFile){
+  const parts = path ? path.split('/') : [];
+  el.innerHTML = `<div class="crumbs"><button data-crumb="">${esc(repo)}</button>
+    ${parts.map((p,i) => ` / <button data-crumb="${esc(parts.slice(0,i+1).join('/'))}">${esc(p)}</button>`).join('')}</div>
+    <div class="file-list">${skel(2)}</div>`;
+  el.querySelectorAll('[data-crumb]').forEach(b => b.onclick = () => browseRepo(el, repo, b.dataset.crumb, onFile));
+  try{
+    const items = (await listDir(repo, path)).slice().sort((a,b) =>
+      a.type === b.type ? a.name.localeCompare(b.name, undefined, {numeric:true}) : (a.type === 'dir' ? -1 : 1));
+    const list = el.querySelector('.file-list');
+    list.innerHTML = items.length ? items.map((it,i) => `
+      <button class="file-row" data-i="${i}">
+        <span class="badge ${it.type === 'dir' ? '' : 'grey'}">${it.type === 'dir' ? 'Folder' : 'File'}</span>
+        <span><b>${esc(it.name)}</b><br><span class="path mono">${esc(it.path)}</span></span>
+        <span class="right">${it.type === 'file' && evalFor(repo, it.path)
+          ? `<span class="badge ${evalFor(repo, it.path).status === 'Graded' ? 'ok' : 'warn'}">${esc(evalFor(repo, it.path).status)}${evalFor(repo, it.path).marks !== '' ? ' · ' + esc(evalFor(repo, it.path).marks) + '/10' : ''}</span>` : ''}
+        <span class="go" style="color:var(--blue-d);font-weight:600;font-size:13px">${it.type === 'dir' ? 'Open →' : 'Code + output →'}</span></span>
+      </button>`).join('')
+      : `<div class="empty"><b>This folder is empty</b>Push your code and it will appear here.</div>`;
+    list.querySelectorAll('[data-i]').forEach(b => b.onclick = () => {
+      const it = items[+b.dataset.i];
+      if(it.type === 'dir') browseRepo(el, repo, it.path, onFile); else onFile(it);
+    });
+  }catch(e){ el.querySelector('.file-list').innerHTML = errBox(e); }
+}
+async function openMyFile(me, item){
+  const box = $('#myWs');
+  box.innerHTML = `<div class="page-head"><h2>${esc(pretty(item.name))}</h2>
+    <p>Check the output before submitting. Submitting sends the teacher a GitHub Issue.</p></div>
+    <div id="myWsInner"></div>
+    <div class="row" style="margin-top:14px">
+      <button class="btn" id="submitBtn">Submit to teacher</button>
+      <span class="hint">An issue will open — press Submit there so the teacher gets notified.</span>
+    </div>`;
+  mountWorkspace($('#myWsInner'), {repo: me.repo, item, tall: true});
+  box.scrollIntoView({behavior:'smooth'});
+  $('#submitBtn').onclick = () => {
+    const subs = store.get('tp_subs', []);
+    subs.push({path: item.path, repo: me.repo, when: new Date().toLocaleString('en-IN')});
+    store.set('tp_subs', subs); renderMySubs();
+    const title = `Practical submit: ${me.name} — ${item.path}`;
+    const body = `Student: ${me.name}\nRepo: ${me.repo}\nFile: ${item.path}\n` +
+      `Code: https://github.com/${me.repo}/blob/main/${item.path}\n\nPlease check my practical and give marks.`;
+    window.open(`https://github.com/${CONFIG.repo}/issues/new?title=${encodeURIComponent(title)}&body=${encodeURIComponent(body)}`, '_blank');
+    flash('Submission recorded. Do not forget to press Submit on the GitHub Issue that opened.', 'good');
+    const m = document.createElement('div'); m.className = 'msg good'; m.textContent = msg.text;
+    $('#page').prepend(m);
+  };
+}
+async function studentFeedback(el){
+  await loadAll();
+  const me = store.get('tp_student', null);
+  if(!me){
+    el.innerHTML = `<div class="page-head"><h2>Marks & feedback</h2></div>
+      <div class="empty"><b>Connect your repo first</b>Marks are linked to your repo.
+      Save your name and repo on the practical page.<br><a class="btn" href="#/student/practicals">Open practical page</a></div>`;
+    return;
+  }
+  const mine = evaluations.filter(e => e.studentRepo === me.repo);
+  el.innerHTML = `
+    <div class="page-head"><h2>Marks & feedback</h2>
+      <p>The marks and remarks your teacher has given appear here.</p></div>
+    ${mine.length ? `<table><thead><tr><th>File</th><th>Marks</th><th>Status</th><th>Remark</th><th>When</th></tr></thead>
+      <tbody>${mine.slice().reverse().map(e => `<tr>
+        <td class="mono">${esc(e.path)}</td>
+        <td><b>${e.marks !== '' && e.marks != null ? esc(e.marks) + ' / 10' : '—'}</b></td>
+        <td><span class="badge ${e.status === 'Graded' ? 'ok' : 'warn'}">${esc(e.status)}</span></td>
+        <td style="max-width:340px">${esc(e.remark || '—')}</td>
+        <td style="color:var(--muted)">${esc(e.when || '')}</td></tr>`).join('')}</tbody></table>
+      <p class="hint" style="margin-top:14px">If the status is "Changes requested", read the remark, fix your code,
+      push again and resubmit from the practical page.</p>`
+    : `<div class="empty"><b>No evaluation yet</b>
+      Submit a practical — once the teacher checks it and gives marks, they will appear here.
+      <br><a class="btn" href="#/student/practicals">Submit a practical</a></div>`}`;
+}
+
+/* ================= TEACHER PORTAL ================= */
+async function viewTeacher(app, page, arg){
+  const titles = {dashboard:'Dashboard', queue:'Submission queue', students:'Students',
+    student:'Student practical', lessons:'Lessons', lesson:'Lesson workspace'};
+  app.innerHTML = shell({role:'Teacher', title:titles[page] || 'Teacher', nav:TEACHER_NAV,
+    active: page === 'student' ? 'students' : page === 'lesson' ? 'lessons' : page,
+    foot:staffFoot(), content: skel(3)});
+  const el = $('#page');
+  try{
+    if(page === 'lessons') return studentLessons(el);
+    if(page === 'lesson') return lessonWorkspace(el, +arg, '#/teacher');
+    if(!isStaff()){ el.innerHTML = staffGate('Teacher'); return; }
+    if(page === 'dashboard') await teacherDashboard(el);
+    else if(page === 'queue') await teacherQueue(el);
+    else if(page === 'students') await teacherStudents(el);
+    else if(page === 'student') await teacherStudent(el, +arg);
+  }catch(e){ el.innerHTML = errBox(e); }
+}
+async function teacherDashboard(el){
+  const [list] = await Promise.all([loadLessons(), loadAll()]);
+  const graded = evaluations.filter(e => e.status === 'Graded').length;
+  const changes = evaluations.filter(e => e.status === 'Changes requested').length;
+  el.innerHTML = `
+    <div class="page-head"><h2>Teacher dashboard</h2>
+      <p>The class at a glance. Open the queue to check student work.</p></div>
+    <div class="stat-grid">
+      <div class="stat"><b>${students.length}</b><span>Students</span></div>
+      <div class="stat"><b>${list.length}</b><span>Lessons live</span></div>
+      <div class="stat"><b>${evaluations.length}</b><span>Evaluations</span></div>
+      <div class="stat"><b>${changes}</b><span>Changes requested</span></div>
+    </div>
+    <div class="row">
+      <a class="btn" href="#/teacher/queue">Open submission queue</a>
+      <a class="btn ghost" href="#/teacher/students">View students</a>
+      <a class="btn ghost" href="#/admin/students">Add student (Admin)</a>
+    </div>
+    ${students.length === 0 ? `<div class="empty" style="margin-top:22px"><b>No students yet</b>
+      Add the first student from the admin panel and they will appear in this queue.
+      <br><a class="btn" href="#/admin/students">Admin — students</a></div>` : ''}`;
+}
+function studentRows(list, base){
+  return list.length ? `<table><thead><tr><th>Student</th><th>Repo</th><th>Evaluations</th><th></th></tr></thead>
+    <tbody>${list.map((s, i) => {
+      const evs = evaluations.filter(e => e.studentRepo === s.repo);
+      const last = evs[evs.length - 1];
+      return `<tr><td><b>${esc(s.name)}</b></td><td class="mono">${esc(s.repo)}</td>
+        <td>${evs.length}${last ? ` · <span class="badge ${last.status === 'Graded' ? 'ok' : 'warn'}">${esc(last.status)}${last.marks !== '' ? ' ' + esc(last.marks) + '/10' : ''}</span>` : ''}</td>
+        <td style="text-align:right"><a class="btn soft sm" href="${base}/student/${i}">Check practical</a></td></tr>`;
+    }).join('')}</tbody></table>`
+    : `<div class="empty"><b>No students yet</b>Add students from the admin panel.
+       <br><a class="btn" href="#/admin/students">Admin — students</a></div>`;
+}
+async function teacherQueue(el){
+  await loadAll();
+  el.innerHTML = `
+    <div class="page-head"><h2>Submission queue</h2>
+      <p>Open every student's practical from here, view code + output, and give marks.
+      Students not checked yet are at the top.</p></div>
+    ${studentRows([...students].sort((a,b) =>
+      evaluations.filter(e => e.studentRepo === a.repo).length -
+      evaluations.filter(e => e.studentRepo === b.repo).length), '#/teacher')}`;
+}
+async function teacherStudents(el){
+  await loadAll();
+  el.innerHTML = `
+    <div class="page-head"><h2>Students</h2><p>Click a name to see all their practicals, code and live output.</p></div>
+    <div class="toolbar"><input class="search" id="stuSearch" type="search" placeholder="Search students…"></div>
+    <div id="stuTable"></div>`;
+  const draw = () => {
+    const q = $('#stuSearch').value.trim().toLowerCase();
+    $('#stuTable').innerHTML = studentRows(
+      students.filter(s => !q || (s.name + s.repo).toLowerCase().includes(q)), '#/teacher');
+  };
+  $('#stuSearch').oninput = draw; draw();
+}
+async function teacherStudent(el, idx){
+  await loadAll();
+  const s = students[idx];
+  if(!s){ el.innerHTML = `<div class="empty"><b>This student was not found</b><a class="btn" href="#/teacher/students">Back to students</a></div>`; return; }
+  el.innerHTML = `
+    <div class="crumbs"><button onclick="location.hash='#/teacher/students'">Students</button> / <span>${esc(s.name)}</span></div>
+    <div class="page-head"><h2>${esc(s.name)} — practicals</h2><p class="mono">${esc(s.repo)}</p></div>
+    <div id="stuFiles">${skel(2)}</div>
+    <div id="stuWs" style="margin-top:18px"></div>`;
+  browseRepo($('#stuFiles'), s.repo, '', item => teacherOpenFile(s, item));
+}
+async function teacherOpenFile(s, item){
+  const ev = evalFor(s.repo, item.path);
+  const box = $('#stuWs');
+  box.innerHTML = `
+    <div class="page-head"><h2>${esc(s.name)} — ${esc(pretty(item.name))}</h2>
+      <p>Review the code and output, then give marks and a remark below.</p></div>
+    <div id="stuWsInner"></div>
+    <div class="panel" style="margin-top:18px"><h3>Evaluation</h3>
+      <div class="row">
+        <div><label>Marks (out of 10)</label>
+          <input id="evMarks" type="number" min="0" max="10" step="0.5" style="width:130px" value="${esc(ev?.marks ?? '')}"></div>
+        <div><label>Status</label>
+          <select id="evStatus">
+            <option ${ev?.status === 'Graded' ? 'selected' : ''}>Graded</option>
+            <option ${!ev || ev.status === 'Changes requested' ? 'selected' : ''}>Changes requested</option>
+          </select></div>
+      </div>
+      <label style="margin-top:14px">Remark — what is wrong, what to change</label>
+      <textarea id="evRemark" placeholder="e.g. Make the header title bigger, add your name in the footer, add alt text to the image…">${esc(ev?.remark || '')}</textarea>
+      <div class="row" style="margin-top:14px">
+        <button class="btn" id="evSave">Save</button>
+        <button class="btn ghost" id="evIssue">Send to the student via GitHub Issue</button>
+        <button class="btn ghost" id="evCopy">Copy remark (WhatsApp)</button>
+      </div>
+      <p class="hint" style="margin-top:12px">Saving writes the marks to <span class="mono">evaluations.json</span> in the class repo —
+      the student will see them in their portal. Sending an issue also notifies the student on GitHub.</p>
+      ${ev ? `<p class="hint">Previously saved: ${esc(ev.status)}${ev.marks !== '' ? ', ' + esc(ev.marks) + '/10' : ''} — ${esc(ev.when || '')}</p>` : ''}
+    </div>`;
+  mountWorkspace($('#stuWsInner'), {repo: s.repo, item, tall: true});
+  box.scrollIntoView({behavior:'smooth'});
+  const collect = () => ({ studentRepo: s.repo, studentName: s.name, path: item.path,
+    marks: $('#evMarks').value, status: $('#evStatus').value,
+    remark: $('#evRemark').value.trim(), when: new Date().toLocaleString('en-IN') });
+  $('#evSave').onclick = async ev2 => {
+    const btn = ev2.target; btn.disabled = true; btn.textContent = 'Saving…';
+    const rec = collect();
+    const next = evaluations.filter(e => !(e.studentRepo === rec.studentRepo && e.path === rec.path));
+    next.push(rec);
+    try{
+      await saveJsonFile(CONFIG.evaluationsFile, next, `Evaluation: ${s.name} — ${item.path}`);
+      evaluations = next;
+      flash('Marks and remark saved. The student will see them in their portal.', 'good');
+    }catch(e){
+      flash('Could not save: ' + e.message + ' Copy the remark and send it via WhatsApp or an Issue.', 'bad');
+    }
+    render();
+  };
+  const remarkText = () => {
+    const r = collect();
+    return `Practical review: ${r.path}\nStatus: ${r.status}` +
+      (r.marks !== '' ? `\nMarks: ${r.marks}/10` : '') +
+      `\n\nRemark:\n${r.remark}\n\nFix the code, push again, then reply here.`;
+  };
+  $('#evIssue').onclick = () => window.open(
+    `https://github.com/${s.repo}/issues/new?title=${encodeURIComponent('Practical review: ' + item.path)}&body=${encodeURIComponent(remarkText())}`, '_blank');
+  $('#evCopy').onclick = ev2 => { navigator.clipboard.writeText(remarkText()); ev2.target.textContent = 'Copied'; };
+}
+</script>
+<script>
+/* ================= ADMIN PORTAL ================= */
+async function viewAdmin(app, page){
+  const titles = {overview:'Overview', students:'Students', teachers:'Teachers', settings:'Settings'};
+  app.innerHTML = shell({role:'Admin', title:titles[page] || 'Admin', nav:ADMIN_NAV,
+    active:page, foot:staffFoot(), content: skel(3)});
+  const el = $('#page');
+  try{
+    if(!isStaff()){ el.innerHTML = staffGate('Admin'); return; }
+    if(page === 'overview') await adminOverview(el);
+    else if(page === 'students') await peopleAdmin(el, 'students');
+    else if(page === 'teachers') await peopleAdmin(el, 'teachers');
+    else if(page === 'settings') adminSettings(el);
+  }catch(e){ el.innerHTML = errBox(e); }
+}
+async function adminOverview(el){
+  const [list] = await Promise.all([loadLessons(), loadAll()]);
+  el.innerHTML = `
+    <div class="page-head"><h2>Class overview</h2>
+      <p>All three portals run on this data — whatever changes here is what teachers and students see.</p></div>
+    <div class="stat-grid">
+      <div class="stat"><b>${students.length}</b><span>Students</span></div>
+      <div class="stat"><b>${teachers.length}</b><span>Teachers</span></div>
+      <div class="stat"><b>${list.length}</b><span>Lessons live</span></div>
+      <div class="stat"><b>${evaluations.length}</b><span>Evaluations</span></div>
+    </div>
+    <div class="panel"><h3>Where the data lives</h3>
+      <table><tbody>
+        <tr><td>Lessons</td><td class="mono">${CONFIG.repo} / ${CONFIG.lessonPath}/</td></tr>
+        <tr><td>Students</td><td class="mono">${CONFIG.repo} / ${CONFIG.studentsFile}</td></tr>
+        <tr><td>Teachers</td><td class="mono">${CONFIG.repo} / ${CONFIG.teachersFile}</td></tr>
+        <tr><td>Evaluations</td><td class="mono">${CONFIG.repo} / ${CONFIG.evaluationsFile}</td></tr>
+      </tbody></table>
+      <p class="hint" style="margin-top:12px">Only a GitHub token with push permission for the class repo can write.
+      Without permission, GitHub itself blocks the change.</p></div>
+    <div class="row">
+      <a class="btn" href="#/admin/students">Manage students</a>
+      <a class="btn ghost" href="#/teacher/queue">View teacher queue</a>
+    </div>`;
+}
+async function peopleAdmin(el, kind){
+  await loadAll();
+  const isStu = kind === 'students';
+  const list = isStu ? students : teachers;
+  const file = isStu ? CONFIG.studentsFile : CONFIG.teachersFile;
+  const label = isStu ? 'Student' : 'Teacher';
+  el.innerHTML = `
+    <div class="page-head"><h2>${label}s</h2>
+      <p>${isStu ? 'As soon as a student is added, they appear in the teacher queue.' : 'The teacher list is kept as a class record.'}
+      List <span class="mono">${file}</span> is where the list is saved.</p></div>
+    <div class="panel"><h3>${label} add</h3>
+      <div class="row" style="margin-top:10px">
+        <div style="flex:1;min-width:170px"><label>Name</label>
+          <input id="pName" style="width:100%" placeholder="e.g. ${isStu ? 'Rahul' : 'Jeel'}"></div>
+        <div style="flex:2;min-width:230px"><label>GitHub repo (owner/repo)</label>
+          <input id="pRepo" style="width:100%" placeholder="e.g. ${isStu ? 'rahul123/my-practical' : 'jeel09-jeel/WEB_DEVELOPMENT'}"></div>
+        <button class="btn" id="pAdd">${label} add</button>
+      </div></div>
+    <div id="peopleTable"></div>`;
+  const draw = () => {
+    $('#peopleTable').innerHTML = list.length ? `
+      <table><thead><tr><th>Name</th><th>Repo</th><th style="text-align:right">Action</th></tr></thead>
+      <tbody>${list.map((p, i) => `<tr>
+        <td><b>${esc(p.name)}</b></td><td class="mono">${esc(p.repo)}</td>
+        <td style="text-align:right;white-space:nowrap">
+          <button class="btn ghost sm" data-edit="${i}">Edit</button>
+          <button class="btn danger sm" data-del="${i}">Remove</button>
+        </td></tr>`).join('')}</tbody></table>`
+      : `<div class="empty"><b>No ${label.toLowerCase()}s yet</b>Add the first ${label.toLowerCase()} above.</div>`;
+    $('#peopleTable').querySelectorAll('[data-del]').forEach(b => b.onclick = async () => {
+      const p = list[+b.dataset.del];
+      if(!confirm(p.name + '  — remove from the list?')) return;
+      await persistPeople(kind, list.filter(x => x !== p), `Remove ${label.toLowerCase()}: ${p.name}`,
+        p.name + ' removed from the list.');
+    });
+    $('#peopleTable').querySelectorAll('[data-edit]').forEach(b => b.onclick = () => {
+      const p = list[+b.dataset.edit];
+      $('#pName').value = p.name; $('#pRepo').value = p.repo;
+      $('#pAdd').textContent = 'Save changes';
+      $('#pAdd').dataset.editing = p.repo;
+      $('#pName').focus();
+    });
+  };
+  draw();
+  $('#pAdd').onclick = async () => {
+    const name = $('#pName').value.trim();
+    const repo = $('#pRepo').value.trim().replace(/^https:\/\/github\.com\//,'').replace(/\/$/,'');
+    if(!name || !/^[^/\s]+\/[^/\s]+$/.test(repo)){ flash('Please enter your name and repo (owner/repo) correctly.', 'bad'); render(); return; }
+    const editing = $('#pAdd').dataset.editing;
+    if(!editing && list.some(p => p.repo.toLowerCase() === repo.toLowerCase())){
+      flash('This ' + label.toLowerCase() + ' is already in the list.', 'bad'); render(); return;
+    }
+    const next = editing
+      ? list.map(p => p.repo === editing ? {name, repo} : p)
+      : [...list, {name, repo}];
+    await persistPeople(kind, next,
+      (editing ? 'Edit ' : 'Add ') + label.toLowerCase() + ': ' + name,
+      name + (editing ? ' updated.' : ' added. Now visible to everyone.'));
+  };
+}
+async function persistPeople(kind, next, message, okText){
+  const file = kind === 'students' ? CONFIG.studentsFile : CONFIG.teachersFile;
+  try{
+    await saveJsonFile(file, next, message);
+    if(kind === 'students') students = next; else teachers = next;
+    flash(okText, 'good');
+  }catch(e){
+    flash('Could not save: ' + e.message + ' Check that the token has write permission for the class repo.', 'bad');
+  }
+  render();
+}
+function adminSettings(el){
+  el.innerHTML = `
+    <div class="page-head"><h2>Settings</h2><p>Class repo settings and sign-in.</p></div>
+    <div class="panel"><h3>Class repo</h3>
+      <table><tbody>
+        <tr><td>Repo</td><td class="mono">${CONFIG.repo}</td></tr>
+        <tr><td>Lessons folder</td><td class="mono">${CONFIG.lessonPath}/</td></tr>
+        <tr><td>Data files</td><td class="mono">${CONFIG.studentsFile}, ${CONFIG.teachersFile}, ${CONFIG.evaluationsFile}</td></tr>
+      </tbody></table>
+      <p class="hint" style="margin-top:12px">To change the repo, edit the name in <span class="mono">CONFIG</span> at the top of the site file.
+      Lessons will load from that repo's folder.</p></div>
+    <div class="panel"><h3>Sign in</h3>
+      <p class="hint">${isStaff()
+        ? 'You are signed in with a GitHub token. The token lives only in this browser tab and is gone when the tab closes.'
+        : 'You are not signed in yet. Sign in with a GitHub token to do teacher/admin work.'}</p>
+      <div class="row" style="margin-top:14px">
+        ${isStaff() ? '<button class="btn danger" onclick="staffLogout()">Sign out</button>'
+                    : '<button class="btn" onclick="openTokenModal()">Sign in with GitHub token</button>'}
+      </div></div>
+    <div class="panel"><h3>Portals</h3>
+      <div class="row">
+        <a class="btn ghost" href="#/student">Student portal</a>
+        <a class="btn ghost" href="#/teacher">Teacher portal</a>
+        <a class="btn ghost" href="#/">Landing page</a>
+      </div></div>`;
+}
+
+/* ================= ROUTER ================= */
+function render(){
+  const hash = location.hash || '#/';
+  const parts = hash.replace(/^#\//, '').split('/').filter(Boolean);
+  const app = $('#app');
+  window.scrollTo(0, 0);
+  if(parts[0] === 'student') viewStudent(app, parts[1] || 'dashboard', parts[2]);
+  else if(parts[0] === 'teacher') viewTeacher(app, parts[1] || 'dashboard', parts[2]);
+  else if(parts[0] === 'admin') viewAdmin(app, parts[1] || 'overview');
+  else viewLanding(app);
+  msg = null;
+}
+window.addEventListener('hashchange', render);
+render();
+</script>
+</body>
+</html>
