@@ -94,8 +94,7 @@ label{display:block;font-size:13px;font-weight:600;color:var(--text2);margin-bot
 .fi-term{right:36%;bottom:14%;width:64px;height:64px;--rot:4deg;--fd:5.8s;--fdel:1.1s;background:var(--ink);color:var(--amber)}
 .fi-check{right:16%;bottom:6%;width:58px;height:58px;color:var(--ok);--rot:-5deg;--fd:6.9s;--fdel:.3s;border-radius:50%}
 .fi-upload{right:2.5%;top:56%;width:66px;height:66px;color:var(--amber-d);--rot:7deg;--fd:7.9s;--fdel:.9s}
-.hero-note-hand{position:absolute;right:5.5%;top:calc(56% + 78px);font-family:Georgia,serif;font-style:italic;
-  font-size:16px;color:var(--amber-d);transform:rotate(-4deg);white-space:nowrap}
+.fi-github{right:23%;top:40%;width:70px;height:70px;background:var(--ink);color:var(--paper);--rot:-4deg;--fd:7.1s;--fdel:.45s;border-radius:50%}
 .eyebrow{display:inline-flex;align-items:center;gap:9px;font-size:12.5px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--amber-d)}
 .eyebrow::before{content:"";width:26px;height:2px;background:var(--amber)}
 .hero h1{font-family:Georgia,"Playfair Display","Times New Roman",serif;font-size:clamp(40px,6.5vw,84px);line-height:1.02;font-weight:700;letter-spacing:-.02em;margin-top:18px}
@@ -149,7 +148,7 @@ label{display:block;font-size:13px;font-weight:600;color:var(--text2);margin-bot
 @media(max-width:1020px){
   .landing .hero{padding:48px 0 56px}
   .octocat{width:460px;height:460px;right:-190px}
-  .fi-book{right:24%}.fi-term{right:28%}
+  .fi-book{right:24%}.fi-term{right:28%}.fi-github{right:18%}
   .steps{grid-template-columns:repeat(2,1fr)}
   .step:nth-child(3){border-left:0}
   .step:nth-child(n+3){border-top:1px solid var(--border-d)}
@@ -164,7 +163,9 @@ label{display:block;font-size:13px;font-weight:600;color:var(--text2);margin-bot
   .fi-book{right:4%;top:2%;width:52px;height:52px}
   .fi-code{right:2%;top:25%;width:60px;height:60px}
   .fi-upload{right:8%;top:auto;bottom:2%;width:50px;height:50px}
-  .fi-term,.fi-check,.hero-note-hand{display:none}
+  .fi-github{right:27%;top:auto;bottom:2%;width:52px;height:52px}
+  .fi-github svg{width:28px;height:28px}
+  .fi-term,.fi-check{display:none}
   .hero .sub{max-width:88%}
   .feat-row{grid-template-columns:48px 1fr;gap:6px 16px;padding:24px 8px}
   .feat-row p{grid-column:2}
@@ -736,7 +737,7 @@ function viewLanding(app){
           <span class="float-icon fi-term"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m5 7 5 5-5 5M12 19h7"/></svg></span>
           <span class="float-icon fi-check"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m4.5 12.5 5 5 10-11"/></svg></span>
           <span class="float-icon fi-upload"><svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4m0 0 4.5 4.5M12 4 7.5 8.5"/><path d="M4 16v3a1.5 1.5 0 0 0 1.5 1.5h13A1.5 1.5 0 0 0 20 19v-3"/></svg></span>
-          <span class="hero-note-hand">push your practical &#8593;</span>
+          <span class="float-icon fi-github"><svg width="38" height="38" viewBox="0 0 16 16" fill="currentColor"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></svg></span>
         </div>
       </div>
       <div class="hero-copy">
