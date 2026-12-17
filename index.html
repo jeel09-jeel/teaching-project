@@ -7,11 +7,12 @@
 <title>Teaching Project — Daily Code Class</title>
 <style>
 :root{
-  --blue:#2563eb;--blue-d:#1d4ed8;--blue-50:#eff6ff;--blue-100:#dbeafe;
-  --bg:#f8fafc;--surface:#fff;--border:#e2e8f0;--border-d:#cbd5e1;
-  --text:#0f172a;--text2:#475569;--muted:#94a3b8;
+  --blue:#2563eb;--blue-d:#1d4ed8;--blue-50:#eaf0fe;--blue-100:#d3e0fc;
+  --ink:#14213d;--amber:#f59e0b;--amber-d:#b45309;--paper:#faf7f2;--cream:#f3ecdf;
+  --bg:#f7f4ee;--surface:#fffdf9;--border:#e7dfd0;--border-d:#d8cdb6;
+  --text:#14213d;--text2:#4b5568;--muted:#8a8fa3;
   --ok:#15803d;--ok-bg:#f0fdf4;--warn:#b45309;--warn-bg:#fffbeb;--bad:#b91c1c;--bad-bg:#fef2f2;
-  --code-bg:#0f172a;--radius:8px;
+  --code-bg:#14213d;--radius:8px;
 }
 *{box-sizing:border-box}
 html{scroll-behavior:smooth}
@@ -27,8 +28,9 @@ h1,h2,h3{letter-spacing:-.02em;margin:0}
 
 /* ---------- buttons / inputs ---------- */
 .btn{display:inline-flex;align-items:center;gap:7px;background:var(--blue);color:#fff;border:1px solid var(--blue);
-  border-radius:var(--radius);padding:8px 16px;font-weight:600;font-size:14px;transition:background .15s ease-out}
-.btn:hover{background:var(--blue-d);text-decoration:none}
+  border-radius:var(--radius);padding:8px 16px;font-weight:600;font-size:14px;transition:background .15s ease-out,transform .12s ease-out,box-shadow .15s ease-out}
+.btn:hover{background:var(--blue-d);text-decoration:none;transform:translateY(-1px)}
+.btn:active{transform:scale(.97)}
 .btn:disabled{opacity:.55;cursor:wait}
 .btn.ghost{background:var(--surface);color:var(--text);border-color:var(--border-d)}
 .btn.ghost:hover{background:var(--bg)}
@@ -51,59 +53,118 @@ label{display:block;font-size:13px;font-weight:600;color:var(--text2);margin-bot
 .msg.bad{border-color:#fecaca;background:var(--bad-bg);color:var(--bad)}
 
 /* ---------- landing ---------- */
-.lnav{position:sticky;top:0;z-index:50;background:var(--surface);border-bottom:1px solid var(--border)}
-.lnav-in{max-width:1180px;margin:0 auto;padding:0 24px;height:64px;display:flex;align-items:center;gap:28px}
-.brand{display:flex;align-items:center;gap:10px;color:var(--text);font-weight:700;font-size:15.5px}
+.landing{background:var(--paper);color:var(--ink);overflow-x:clip}
+.serif{font-family:Georgia,"Playfair Display","Times New Roman",serif}
+.lnav{position:sticky;top:0;z-index:50;background:rgba(250,247,242,.88);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid var(--border)}
+.lnav-in{max-width:1220px;margin:0 auto;padding:0 28px;height:68px;display:flex;align-items:center;gap:32px}
+.brand{display:flex;align-items:center;gap:11px;color:var(--ink);font-weight:700;font-size:16px;letter-spacing:-.01em}
 .brand:hover{text-decoration:none}
-.logo{width:32px;height:32px;border-radius:8px;background:var(--blue);color:#fff;display:grid;place-items:center;font-weight:700;font-size:13px;letter-spacing:-1px}
-.lnav-links{display:flex;gap:22px;margin-right:auto}
-.lnav-links a{color:var(--text2);font-weight:500}
-.lnav-links a:hover{color:var(--text);text-decoration:none}
+.logo{width:34px;height:34px;border-radius:9px;background:var(--ink);color:var(--amber);display:grid;place-items:center;font-weight:800;font-size:13px;letter-spacing:-1px;transition:transform .18s cubic-bezier(.34,1.56,.64,1)}
+.brand:hover .logo{transform:rotate(-6deg) scale(1.06)}
+.lnav-links{display:flex;gap:26px;margin-right:auto}
+.lnav-links a{color:var(--text2);font-weight:550;position:relative;padding:4px 0}
+.lnav-links a::after{content:"";position:absolute;left:0;bottom:0;height:2px;width:100%;background:var(--amber);transform:scaleX(0);transform-origin:left;transition:transform .22s cubic-bezier(.16,1,.3,1)}
+.lnav-links a:hover{color:var(--ink);text-decoration:none}
+.lnav-links a:hover::after{transform:scaleX(1)}
 .signin-group{display:flex;gap:8px;align-items:center}
-.wrap{max-width:1180px;margin:0 auto;padding:0 24px}
-.hero{display:grid;grid-template-columns:minmax(320px,5fr) minmax(0,7fr);gap:48px;align-items:center;padding:64px 0 72px}
+.landing .btn{border-radius:999px}
+.landing .btn.lg{box-shadow:3px 3px 0 var(--ink)}
+.landing .btn.lg:hover{box-shadow:5px 5px 0 var(--ink)}
+.landing .btn.lg:active{box-shadow:1px 1px 0 var(--ink)}
+.landing .btn.ghost{background:transparent;border-color:var(--ink)}
+.landing .btn.ghost:hover{background:var(--cream)}
+.wrap{max-width:1220px;margin:0 auto;padding:0 28px}
+.hero{display:grid;grid-template-columns:minmax(0,7fr) minmax(300px,5fr);gap:56px;align-items:center;padding:84px 0 88px}
 .hero>*{min-width:0}
-.hero h1{font-size:clamp(32px,4.2vw,46px);line-height:1.12;font-weight:750}
-.hero .sub{font-size:16.5px;color:var(--text2);line-height:1.65;margin:18px 0 28px;max-width:480px}
-.hero-ctas{display:flex;gap:10px;flex-wrap:wrap}
-.hero-note{margin-top:16px;font-size:13px;color:var(--muted)}
-.feature-panel{background:var(--surface);border:1px solid var(--border-d);border-radius:12px;overflow:hidden}
-.feature-panel-head{padding:16px 20px;border-bottom:1px solid var(--border)}
-.feature-panel-head b{font-size:15px}
-.feature-panel-head p{margin:3px 0 0;font-size:13px;color:var(--text2)}
-.feature-list{padding:8px 12px}
-.feature-row{display:flex;gap:13px;padding:13px 8px;border-bottom:1px solid var(--border)}
-.feature-row:last-child{border-bottom:0}
-.feature-row .fi{width:34px;height:34px;flex:none;border-radius:8px;background:var(--blue-50);color:var(--blue-d);display:grid;place-items:center}
-.feature-row b{font-size:14px;display:block;margin-bottom:2px}
-.feature-row p{margin:0;font-size:13px;color:var(--text2);line-height:1.55}
-.panel-foot{display:grid;grid-template-columns:repeat(3,1fr);border-top:1px solid var(--border);background:var(--bg)}
-.panel-foot a{padding:14px 16px;font-size:13.5px;font-weight:600;color:var(--blue-d);text-align:center}
+.eyebrow{display:inline-flex;align-items:center;gap:9px;font-size:12.5px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--amber-d)}
+.eyebrow::before{content:"";width:26px;height:2px;background:var(--amber)}
+.hero h1{font-family:Georgia,"Playfair Display","Times New Roman",serif;font-size:clamp(46px,6.4vw,84px);line-height:1.04;font-weight:700;letter-spacing:-.015em;margin-top:20px}
+.hero h1 .w{display:inline-block;opacity:0;transform:translateY(26px);animation:rise .7s cubic-bezier(.16,1,.3,1) forwards;animation-delay:calc(var(--i)*60ms)}
+.hero h1 em{font-style:italic;color:var(--blue);position:relative;white-space:nowrap}
+.hero h1 em svg{position:absolute;left:0;bottom:-.12em;width:100%;height:.22em;overflow:visible}
+.hero h1 em path{fill:none;stroke:var(--amber);stroke-width:5;stroke-linecap:round;stroke-dasharray:320;stroke-dashoffset:320;animation:draw .9s cubic-bezier(.16,1,.3,1) .62s forwards}
+@keyframes rise{to{opacity:1;transform:none}}
+@keyframes draw{to{stroke-dashoffset:0}}
+.hero .sub{font-size:17.5px;color:var(--text2);line-height:1.7;margin:26px 0 32px;max-width:520px;opacity:0;animation:rise .7s cubic-bezier(.16,1,.3,1) .34s forwards}
+.hero-ctas{display:flex;gap:12px;flex-wrap:wrap;opacity:0;animation:rise .7s cubic-bezier(.34,1.56,.64,1) .46s forwards}
+.hero-note{margin-top:18px;font-size:13.5px;color:var(--muted);opacity:0;animation:rise .6s cubic-bezier(.16,1,.3,1) .58s forwards}
+.day-panel{background:var(--surface);border:1.5px solid var(--ink);border-radius:18px;box-shadow:8px 8px 0 var(--cream),8px 8px 0 1.5px var(--ink);transform:rotate(1.2deg);opacity:0;animation:panelin .8s cubic-bezier(.16,1,.3,1) .3s forwards;transition:transform .25s cubic-bezier(.16,1,.3,1)}
+.day-panel:hover{transform:rotate(0)}
+@keyframes panelin{from{opacity:0;transform:rotate(1.2deg) translateY(30px)}to{opacity:1;transform:rotate(1.2deg)}}
+.day-panel-head{padding:22px 26px 6px}
+.day-panel-head b{font-family:Georgia,serif;font-size:21px}
+.day-panel-head p{margin:5px 0 0;font-size:13.5px;color:var(--text2)}
+.day-list{padding:10px 14px 14px}
+.day-row{display:flex;gap:16px;padding:15px 12px;border-bottom:1px dashed var(--border-d);border-radius:10px;transition:background .16s ease-out,transform .16s ease-out}
+.day-row:last-child{border-bottom:0}
+.day-row:hover{background:var(--paper);transform:translateX(5px)}
+.day-row .no{font-family:Georgia,serif;font-style:italic;font-weight:700;color:var(--amber-d);font-size:16px;padding-top:1px}
+.day-row b{font-size:15px;display:block;margin-bottom:2px}
+.day-row p{margin:0;font-size:13.5px;color:var(--text2);line-height:1.55}
+.panel-foot{display:grid;grid-template-columns:repeat(3,1fr);border-top:1.5px solid var(--ink)}
+.panel-foot a{padding:15px 10px;font-size:13.5px;font-weight:650;color:var(--ink);text-align:center;transition:background .15s,color .15s}
 .panel-foot a + a{border-left:1px solid var(--border)}
-.panel-foot a:hover{background:var(--blue-50);text-decoration:none}
-.features{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
-.feature{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:22px}
-.feature .fi{width:38px;height:38px;border-radius:9px;background:var(--blue-50);color:var(--blue-d);display:grid;place-items:center;margin-bottom:14px}
-.feature h3{font-size:15.5px;margin-bottom:7px}
-.feature p{margin:0;color:var(--text2);font-size:13.5px;line-height:1.65}
-@media(max-width:1020px){.features{grid-template-columns:repeat(2,1fr)}}
-@media(max-width:640px){.features{grid-template-columns:1fr}}
-.section{padding:56px 0;border-top:1px solid var(--border)}
-.section h2{font-size:27px;font-weight:700}
-.section .lede{color:var(--text2);font-size:15.5px;margin:10px 0 32px;max-width:620px;line-height:1.65}
-.steps{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
-.step{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:20px}
-.step .n{width:26px;height:26px;border-radius:6px;background:var(--blue-50);color:var(--blue-d);font-weight:700;font-size:13px;display:grid;place-items:center;margin-bottom:12px}
-.step h3{font-size:15px;margin-bottom:6px}
-.step p{margin:0;color:var(--text2);font-size:13.5px;line-height:1.6}
-.roles{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
-.role{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:24px}
-.role h3{font-size:16.5px;margin-bottom:8px}
-.role p{color:var(--text2);font-size:14px;line-height:1.65;margin:0 0 18px}
-.role ul{margin:0 0 20px;padding:0;list-style:none}
-.role li{padding:5px 0 5px 22px;position:relative;color:var(--text2);font-size:13.5px}
-.role li::before{content:"";position:absolute;left:2px;top:11px;width:7px;height:7px;border-radius:2px;background:var(--blue)}
-.lfooter{border-top:1px solid var(--border);padding:28px 0 40px;color:var(--muted);font-size:13px;display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.panel-foot a:hover{background:var(--ink);color:var(--paper);text-decoration:none}
+.marquee{background:var(--amber);border-block:1.5px solid var(--ink);overflow:hidden;padding:13px 0;transform:rotate(-.6deg) scale(1.02)}
+.marquee-track{display:flex;gap:0;width:max-content;animation:scrollx 30s linear infinite}
+.marquee:hover .marquee-track{animation-play-state:paused}
+.marquee span{font-family:Georgia,serif;font-style:italic;font-weight:700;font-size:18px;color:var(--ink);padding:0 22px;white-space:nowrap}
+.marquee i{color:var(--paper);font-style:normal}
+@keyframes scrollx{to{transform:translateX(-50%)}}
+.section{padding:84px 0 20px}
+.kicker{font-size:12.5px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--amber-d);margin-bottom:14px}
+.section h2{font-family:Georgia,"Playfair Display",serif;font-size:clamp(32px,4vw,48px);font-weight:700;line-height:1.12;max-width:640px}
+.section .lede{color:var(--text2);font-size:16.5px;margin:16px 0 44px;max-width:600px;line-height:1.7}
+.feat-list{border-top:1.5px solid var(--ink)}
+.feat-row{display:grid;grid-template-columns:76px minmax(0,5fr) minmax(0,6fr) 40px;gap:24px;align-items:baseline;padding:28px 14px;border-bottom:1px solid var(--border-d);transition:background .18s ease-out,padding-left .18s ease-out}
+.feat-row:hover{background:var(--surface);padding-left:26px}
+.feat-row .no{font-family:Georgia,serif;font-style:italic;font-size:19px;color:var(--amber-d);font-weight:700}
+.feat-row h3{font-family:Georgia,serif;font-size:24px;font-weight:700;transition:color .16s}
+.feat-row:hover h3{color:var(--blue)}
+.feat-row p{margin:0;color:var(--text2);font-size:15px;line-height:1.7}
+.feat-row .arr{font-size:20px;color:var(--amber-d);opacity:0;transform:translateX(-8px);transition:opacity .18s,transform .18s cubic-bezier(.16,1,.3,1)}
+.feat-row:hover .arr{opacity:1;transform:none}
+.steps{display:grid;grid-template-columns:repeat(4,1fr);gap:0;border:1.5px solid var(--ink);border-radius:18px;overflow:hidden;background:var(--surface);margin-bottom:84px}
+.step{padding:30px 26px 34px;transition:background .18s ease-out}
+.step + .step{border-left:1px solid var(--border-d)}
+.step:hover{background:var(--cream)}
+.step .n{font-family:Georgia,serif;font-style:italic;font-size:38px;font-weight:700;color:transparent;-webkit-text-stroke:1.5px var(--amber-d);line-height:1;margin-bottom:18px}
+.step h3{font-size:16.5px;margin-bottom:8px}
+.step p{margin:0;color:var(--text2);font-size:14px;line-height:1.65}
+.cta{background:var(--ink);color:var(--paper);border-radius:24px;padding:64px 56px;margin:20px 0 84px;display:grid;grid-template-columns:minmax(0,7fr) auto;gap:36px;align-items:center;position:relative;overflow:hidden}
+.cta::after{content:"</>";position:absolute;right:-18px;bottom:-58px;font-family:Georgia,serif;font-size:210px;font-weight:700;color:rgba(245,158,11,.14);line-height:1;pointer-events:none}
+.cta h2{font-family:Georgia,serif;font-size:clamp(30px,3.6vw,44px);line-height:1.15}
+.cta h2 em{font-style:italic;color:var(--amber)}
+.cta p{color:#c6cede;font-size:16px;line-height:1.7;margin:14px 0 0;max-width:520px}
+.cta .btn{background:var(--amber);border-color:var(--amber);color:var(--ink);box-shadow:3px 3px 0 rgba(250,247,242,.85);position:relative;z-index:1}
+.cta .btn:hover{background:#fbbf24;box-shadow:5px 5px 0 rgba(250,247,242,.85)}
+.lfooter{border-top:1px solid var(--border-d);padding:30px 0 44px;color:var(--muted);font-size:13.5px;display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.lfooter a{color:var(--text2);font-weight:550}
+.rv{opacity:0;transform:translateY(22px);transition:opacity .65s cubic-bezier(.16,1,.3,1),transform .65s cubic-bezier(.16,1,.3,1);transition-delay:var(--d,0ms)}
+.rv.in{opacity:1;transform:none}
+@media(max-width:1020px){
+  .hero{grid-template-columns:1fr;gap:48px;padding:56px 0 64px}
+  .day-panel{max-width:560px}
+  .steps{grid-template-columns:repeat(2,1fr)}
+  .step:nth-child(3){border-left:0}
+  .step:nth-child(n+3){border-top:1px solid var(--border-d)}
+  .cta{grid-template-columns:1fr;padding:48px 34px}
+}
+@media(max-width:680px){
+  .wrap,.lnav-in{padding-inline:20px}
+  .feat-row{grid-template-columns:48px 1fr;gap:6px 16px;padding:24px 8px}
+  .feat-row p{grid-column:2}
+  .feat-row .arr{display:none}
+  .steps{grid-template-columns:1fr}
+  .step + .step{border-left:0;border-top:1px solid var(--border-d)}
+  .hero h1 em{white-space:normal}
+}
+@media(prefers-reduced-motion:reduce){
+  .landing *,html{animation:none!important;transition:none!important;scroll-behavior:auto!important}
+  .rv,.hero h1 .w,.hero .sub,.hero-ctas,.hero-note,.day-panel{opacity:1!important;transform:none!important}
+  .hero h1 em path{stroke-dashoffset:0}
+  .marquee{transform:none}
+}
 
 /* ---------- workspace (code + output) ---------- */
 .ws{border:1px solid var(--border-d);border-radius:10px;overflow:hidden;background:var(--surface)}
@@ -518,12 +579,16 @@ const ICON = {
 <script>
 /* ================= LANDING ================= */
 function viewLanding(app){
-  const feat = (icon, title, text) => `
-    <div class="feature"><div class="fi">${ICON[icon] || ''}</div><h3>${title}</h3><p>${text}</p></div>`;
-  const row = (icon, title, text) => `
-    <div class="feature-row"><div class="fi">${ICON[icon] || ''}</div>
+  const row = (no, title, text) => `
+    <div class="day-row"><span class="no">${no}</span>
     <div><b>${title}</b><p>${text}</p></div></div>`;
+  const feat = (no, title, text, d) => `
+    <div class="feat-row rv" style="--d:${d}ms"><span class="no">${no}</span>
+    <h3>${title}</h3><p>${text}</p><span class="arr">→</span></div>`;
+  const words = ['Practice daily','Upload code','Get feedback','Learn better','Track progress','Improve & resubmit'];
+  const strip = words.map(w => `<span>${w} <i>✦</i></span>`).join('');
   app.innerHTML = `
+  <div class="landing">
   <header class="lnav"><div class="lnav-in">
     <a class="brand" href="#/"><span class="logo">&lt;/&gt;</span>Teaching Project</a>
     <nav class="lnav-links">
@@ -539,8 +604,9 @@ function viewLanding(app){
     ${msgHtml()}
     <section class="hero">
       <div>
-        <span class="badge">Daily coding class</span>
-        <h1 style="margin-top:16px">Upload code.<br>Learn better.</h1>
+        <span class="eyebrow">Daily coding class</span>
+        <h1><span class="w" style="--i:0">Upload</span> <span class="w" style="--i:1">code.</span><br>
+        <span class="w" style="--i:2">Learn</span> <span class="w" style="--i:3"><em>better.<svg viewBox="0 0 300 24" preserveAspectRatio="none" aria-hidden="true"><path d="M4 16 C 70 6, 150 22, 220 12 S 285 8, 296 13"/></svg></em></span></h1>
         <p class="sub">Practice daily, submit your practical work, get feedback from
         your teacher, and track your progress — all in one simple place.</p>
         <div class="hero-ctas">
@@ -549,56 +615,75 @@ function viewLanding(app){
         </div>
         <p class="hero-note">Sign in above to continue with your class.</p>
       </div>
-      <div class="feature-panel">
-        <div class="feature-panel-head"><b>Simple, every day</b>
+      <div class="day-panel">
+        <div class="day-panel-head"><b>Simple, every day</b>
           <p>Learn a little, practice a little, improve a little — daily.</p></div>
-        <div class="feature-list">
-          ${row('book', 'Learn better', 'A new lesson for every class day, in order, so you always know what to study next.')}
-          ${row('send', 'Upload code', 'Submit your daily practical through GitHub — no files moving around on chat apps.')}
-          ${row('check', 'Get feedback', 'Your teacher reviews every submission and records marks, status and remarks for you.')}
-          ${row('grid', 'Track progress', 'Completed lessons, submitted practicals and marks stay visible, so progress is clear at a glance.')}
+        <div class="day-list">
+          ${row('01', 'Learn better', 'A new lesson for every class day, in order, so you always know what to study next.')}
+          ${row('02', 'Upload code', 'Submit your daily practical through GitHub — no files moving around on chat apps.')}
+          ${row('03', 'Get feedback', 'Your teacher reviews every submission and records marks, status and remarks for you.')}
+          ${row('04', 'Track progress', 'Completed lessons, submitted practicals and marks stay visible, so progress is clear at a glance.')}
         </div>
         <div class="panel-foot">
           <a href="#/student">Student sign in</a><a href="#/teacher">Teacher sign in</a><a href="#/admin">Admin sign in</a>
         </div>
       </div>
     </section>
+  </div>
 
+  <div class="marquee" aria-hidden="true"><div class="marquee-track">${strip}${strip}</div></div>
+
+  <div class="wrap">
     <section class="section" id="features">
-      <h2>Features</h2>
-      <p class="lede">Made for how a coding class actually runs — teaching, practice,
-      checking and feedback, without scattered files or manual registers.</p>
-      <div class="features">
-        ${feat('book', 'Learn better', 'Each day\'s lesson is published to the class in sequence, so everyone stays on the same topic and nobody falls behind.')}
-        ${feat('send', 'Upload code', 'Connect your own GitHub repository and submit the day\'s practical in a few clicks. Every submission is organised per student.')}
-        ${feat('check', 'Get feedback', 'The teacher reviews each submission, gives marks out of ten, sets a status and writes remarks you can act on.')}
-        ${feat('grid', 'Track progress', 'Lessons completed, practicals submitted and marks received are tracked for every student — easy to see who is keeping up.')}
-        ${feat('inbox', 'Practice daily', 'Small daily practicals build a strong habit. Push new work on GitHub and your class updates automatically.')}
-        ${feat('users', 'Made for the whole class', 'Students submit work, teachers review it, and class lists stay organised — everyone sees the same, up-to-date information.')}
+      <p class="kicker rv">Features</p>
+      <h2 class="rv" style="--d:60ms">Made for how a coding class actually runs.</h2>
+      <p class="lede rv" style="--d:120ms">Teaching, practice, checking and feedback —
+      without scattered files or manual registers.</p>
+      <div class="feat-list">
+        ${feat('01', 'Learn better', 'Each day\'s lesson is published to the class in sequence, so everyone stays on the same topic and nobody falls behind.', 0)}
+        ${feat('02', 'Upload code', 'Connect your own GitHub repository and submit the day\'s practical in a few clicks. Every submission is organised per student.', 60)}
+        ${feat('03', 'Get feedback', 'The teacher reviews each submission, gives marks out of ten, sets a status and writes remarks you can act on.', 120)}
+        ${feat('04', 'Track progress', 'Lessons completed, practicals submitted and marks received are tracked for every student — easy to see who is keeping up.', 180)}
+        ${feat('05', 'Practice daily', 'Small daily practicals build a strong habit. Push new work on GitHub and your class updates automatically.', 240)}
+        ${feat('06', 'Made for the whole class', 'Students submit work, teachers review it, and class lists stay organised — everyone sees the same, up-to-date information.', 300)}
       </div>
     </section>
 
     <section class="section" id="how">
-      <h2>How it works</h2>
-      <p class="lede">Four simple steps, from the day\'s lesson to feedback
-      you can improve on.</p>
-      <div class="steps">
-        <div class="step"><div class="n">1</div><h3>Learn the lesson</h3>
+      <p class="kicker rv">How it works</p>
+      <h2 class="rv" style="--d:60ms">From the day\'s lesson to feedback you can improve on.</h2>
+      <p class="lede rv" style="--d:120ms">Four simple steps, repeated every class day.</p>
+      <div class="steps rv">
+        <div class="step"><div class="n">01</div><h3>Learn the lesson</h3>
           <p>The teacher publishes the daily lesson and it becomes available to the whole class.</p></div>
-        <div class="step"><div class="n">2</div><h3>Practice and upload</h3>
+        <div class="step"><div class="n">02</div><h3>Practice and upload</h3>
           <p>Study the lesson, complete the day\'s practical, and upload your code through GitHub.</p></div>
-        <div class="step"><div class="n">3</div><h3>Get feedback</h3>
+        <div class="step"><div class="n">03</div><h3>Get feedback</h3>
           <p>Your teacher reviews your work and records marks and remarks for you.</p></div>
-        <div class="step"><div class="n">4</div><h3>Improve and resubmit</h3>
+        <div class="step"><div class="n">04</div><h3>Improve and resubmit</h3>
           <p>Read the feedback, fix your work, and submit it again for another review.</p></div>
       </div>
+    </section>
+
+    <section class="cta rv">
+      <div>
+        <h2>Start today\'s lesson.<br><em>Learn better tomorrow.</em></h2>
+        <p>Sign in with your class account and pick up right where you left off —
+        your lessons, practicals and feedback are waiting.</p>
+      </div>
+      <a class="btn lg" href="#/student">Student sign in →</a>
     </section>
 
     <footer class="lfooter">
       <span>Teaching Project — upload code, learn better.</span>
       <span><a href="#features">Features</a> · <a href="#how">How it works</a></span>
     </footer>
+  </div>
   </div>`;
+  const io = new IntersectionObserver(es => es.forEach(e => {
+    if(e.isIntersecting){ e.target.classList.add('in'); io.unobserve(e.target); }
+  }), {threshold:.12});
+  app.querySelectorAll('.rv').forEach(el => io.observe(el));
 }
 
 /* ================= PORTAL SHELL ================= */
