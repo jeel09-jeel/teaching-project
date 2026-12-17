@@ -527,7 +527,7 @@ function viewLanding(app){
   <header class="lnav"><div class="lnav-in">
     <a class="brand" href="#/"><span class="logo">&lt;/&gt;</span>Teaching Project</a>
     <nav class="lnav-links">
-      <a href="#features">Features</a><a href="#how">How it works</a><a href="#portals">Portals</a>
+      <a href="#features">Features</a><a href="#how">How it works</a>
     </nav>
     <div class="signin-group">
       <a class="btn ghost sm" href="#/student">Student</a>
@@ -540,87 +540,63 @@ function viewLanding(app){
     <section class="hero">
       <div>
         <span class="badge">Daily coding class</span>
-        <h1 style="margin-top:16px">One platform for<br>the whole class.</h1>
-        <p class="sub">Daily lessons, practical submissions, teacher feedback, marks and
-        progress tracking — organised in separate portals for students, teachers and admin,
-        all connected to the same class data.</p>
+        <h1 style="margin-top:16px">Upload code.<br>Learn better.</h1>
+        <p class="sub">Practice daily, submit your practical work, get feedback from
+        your teacher, and track your progress — all in one simple place.</p>
         <div class="hero-ctas">
           <a class="btn lg" href="#/student">Student sign in</a>
           <a class="btn ghost lg" href="#features">See features</a>
         </div>
-        <p class="hero-note">Sign in to your portal to access your class workspace.</p>
+        <p class="hero-note">Sign in above to continue with your class.</p>
       </div>
       <div class="feature-panel">
-        <div class="feature-panel-head"><b>What the platform does</b>
-          <p>Everything a daily coding class needs, in one place.</p></div>
+        <div class="feature-panel-head"><b>Simple, every day</b>
+          <p>Learn a little, practice a little, improve a little — daily.</p></div>
         <div class="feature-list">
-          ${row('book', 'Daily lessons', 'A new lesson for every class day, organised in order so students always know what to study next.')}
-          ${row('send', 'Practical submissions', 'Students submit their daily practical work through GitHub — no files moving around on chat apps.')}
-          ${row('check', 'Feedback and marks', 'Teachers review every submission and record marks, status and remarks that students can see in their portal.')}
-          ${row('grid', 'Progress tracking', 'Completed lessons, submitted practicals and marks stay visible, so progress is clear at a glance.')}
+          ${row('book', 'Learn better', 'A new lesson for every class day, in order, so you always know what to study next.')}
+          ${row('send', 'Upload code', 'Submit your daily practical through GitHub — no files moving around on chat apps.')}
+          ${row('check', 'Get feedback', 'Your teacher reviews every submission and records marks, status and remarks for you.')}
+          ${row('grid', 'Track progress', 'Completed lessons, submitted practicals and marks stay visible, so progress is clear at a glance.')}
         </div>
         <div class="panel-foot">
-          <a href="#/student">Student portal</a><a href="#/teacher">Teacher portal</a><a href="#/admin">Admin panel</a>
+          <a href="#/student">Student sign in</a><a href="#/teacher">Teacher sign in</a><a href="#/admin">Admin sign in</a>
         </div>
       </div>
     </section>
 
     <section class="section" id="features">
       <h2>Features</h2>
-      <p class="lede">Built around how a coding class actually runs day to day — teaching,
-      practice, checking and feedback, without scattered files or manual registers.</p>
+      <p class="lede">Made for how a coding class actually runs — teaching, practice,
+      checking and feedback, without scattered files or manual registers.</p>
       <div class="features">
-        ${feat('book', 'Daily lessons', 'Each day\'s lesson is published to the class and appears in the student and teacher portals in sequence, so the whole class stays on the same topic.')}
-        ${feat('send', 'Practical submissions', 'Students connect their own GitHub repository and submit the day\'s practical from their portal. Submissions are organised per student for easy checking.')}
-        ${feat('check', 'Teacher feedback & marks', 'The teacher opens each student\'s submission, gives marks out of ten, sets a status and writes remarks. Feedback reaches the student in their portal.')}
-        ${feat('grid', 'Progress tracking', 'Lessons completed, practicals submitted and marks received are tracked for every student, making it easy to see who is keeping up and who needs help.')}
-        ${feat('users', 'Three connected portals', 'Students, teachers and admin each get a portal designed for their work, and all three share the same class data — updates appear everywhere.')}
-        ${feat('inbox', 'GitHub-based workflow', 'Lessons and practicals live on GitHub, the same place students will use in real development work. Pushing new work updates the class automatically.')}
+        ${feat('book', 'Learn better', 'Each day\'s lesson is published to the class in sequence, so everyone stays on the same topic and nobody falls behind.')}
+        ${feat('send', 'Upload code', 'Connect your own GitHub repository and submit the day\'s practical in a few clicks. Every submission is organised per student.')}
+        ${feat('check', 'Get feedback', 'The teacher reviews each submission, gives marks out of ten, sets a status and writes remarks you can act on.')}
+        ${feat('grid', 'Track progress', 'Lessons completed, practicals submitted and marks received are tracked for every student — easy to see who is keeping up.')}
+        ${feat('inbox', 'Practice daily', 'Small daily practicals build a strong habit. Push new work on GitHub and your class updates automatically.')}
+        ${feat('users', 'Made for the whole class', 'Students submit work, teachers review it, and class lists stay organised — everyone sees the same, up-to-date information.')}
       </div>
     </section>
 
     <section class="section" id="how">
       <h2>How it works</h2>
-      <p class="lede">The whole class flow takes four steps, from the day\'s lesson to
-      feedback the student can act on.</p>
+      <p class="lede">Four simple steps, from the day\'s lesson to feedback
+      you can improve on.</p>
       <div class="steps">
-        <div class="step"><div class="n">1</div><h3>Lesson is published</h3>
-          <p>The teacher publishes the daily lesson and it becomes available to the whole class in their portals.</p></div>
-        <div class="step"><div class="n">2</div><h3>Student does the practical</h3>
-          <p>The student studies the lesson, completes the day\'s practical and submits it through GitHub.</p></div>
-        <div class="step"><div class="n">3</div><h3>Teacher reviews it</h3>
-          <p>Submissions wait in the teacher\'s queue. The teacher reviews each one and records marks and remarks.</p></div>
-        <div class="step"><div class="n">4</div><h3>Student improves it</h3>
-          <p>The student reads the feedback, fixes the work and resubmits it for another review.</p></div>
+        <div class="step"><div class="n">1</div><h3>Learn the lesson</h3>
+          <p>The teacher publishes the daily lesson and it becomes available to the whole class.</p></div>
+        <div class="step"><div class="n">2</div><h3>Practice and upload</h3>
+          <p>Study the lesson, complete the day\'s practical, and upload your code through GitHub.</p></div>
+        <div class="step"><div class="n">3</div><h3>Get feedback</h3>
+          <p>Your teacher reviews your work and records marks and remarks for you.</p></div>
+        <div class="step"><div class="n">4</div><h3>Improve and resubmit</h3>
+          <p>Read the feedback, fix your work, and submit it again for another review.</p></div>
       </div>
     </section>
 
-    <section class="section" id="portals">
-      <h2>Three portals, one system</h2>
-      <p class="lede">Each role gets a workspace shaped around its daily work, and all three
-      portals stay in sync. When the admin adds a student, they appear in the teacher queue;
-      when the teacher gives marks, they appear in the student\'s feedback.</p>
-      <div class="roles">
-        <div class="role"><h3>Student portal</h3>
-          <p>Everything a student needs for the day, in one place.</p>
-          <ul><li>Daily lessons in order</li><li>Submit practicals via GitHub</li>
-          <li>View marks and teacher remarks</li><li>Track your own progress</li></ul>
-          <a class="btn soft" href="#/student">Open student portal</a></div>
-        <div class="role"><h3>Teacher portal</h3>
-          <p>Review the whole class\'s work without chasing files.</p>
-          <ul><li>Submission review queue</li><li>Every student\'s work in one list</li>
-          <li>Save marks, status and remarks</li><li>Send feedback to the student</li></ul>
-          <a class="btn soft" href="#/teacher">Open teacher portal</a></div>
-        <div class="role"><h3>Admin panel</h3>
-          <p>Class lists and settings stay in the admin\'s hands.</p>
-          <ul><li>Add, edit or remove students</li><li>Manage the teacher list</li>
-          <li>Class overview at a glance</li><li>Platform settings</li></ul>
-          <a class="btn soft" href="#/admin">Open admin panel</a></div>
-      </div>
-    </section>
     <footer class="lfooter">
-      <span>Teaching Project — a daily coding class platform.</span>
-      <span><a href="#features">Features</a> · <a href="#how">How it works</a> · <a href="#portals">Portals</a></span>
+      <span>Teaching Project — upload code, learn better.</span>
+      <span><a href="#features">Features</a> · <a href="#how">How it works</a></span>
     </footer>
   </div>`;
 }
