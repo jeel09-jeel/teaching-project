@@ -5,6 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="description" content="Daily coding class platform — lessons, practical submissions, teacher feedback, and progress tracking for the whole class.">
 <title>Teaching Project — Daily Code Class</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;1,9..144,400&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
 :root{
   --blue:#2563eb;--blue-d:#1d4ed8;--blue-50:#eaf0fe;--blue-100:#d3e0fc;
@@ -97,13 +100,18 @@ label{display:block;font-size:13px;font-weight:600;color:var(--text2);margin-bot
 .fi-github{right:23%;top:40%;width:70px;height:70px;background:var(--ink);color:var(--paper);--rot:-4deg;--fd:7.1s;--fdel:.45s;border-radius:50%}
 .eyebrow{display:inline-flex;align-items:center;gap:9px;font-size:12.5px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--amber-d)}
 .eyebrow::before{content:"";width:26px;height:2px;background:var(--amber)}
-.hero h1{font-family:Georgia,"Playfair Display","Times New Roman",serif;font-size:clamp(40px,6.5vw,84px);line-height:1.02;font-weight:700;letter-spacing:-.02em;margin-top:18px}
+.hero h1{font-family:"Fraunces",Georgia,serif;font-size:clamp(44px,6.8vw,92px);line-height:.98;font-weight:400;letter-spacing:-.045em;margin-top:18px;color:#14213d}
 .hero h1 .w{display:block;opacity:0;transform:translateY(34px);animation:rise .7s cubic-bezier(.16,1,.3,1) forwards;animation-delay:calc(var(--i)*90ms)}
-.loop-word{position:relative;display:inline-block;padding:0 .06em;color:var(--ink);opacity:.26;transform:scale(1);transform-origin:left center;animation:wordcycle 3.6s cubic-bezier(.16,1,.3,1) infinite;animation-delay:calc(.55s + var(--i)*1.2s);will-change:transform,opacity}
-.loop-word::after{content:"";position:absolute;left:.04em;right:.04em;bottom:.02em;height:.055em;border-radius:999px;background:var(--c);transform:scaleX(0);transform-origin:left center;animation:undercycle 3.6s cubic-bezier(.16,1,.3,1) infinite;animation-delay:calc(.55s + var(--i)*1.2s)}
+.hero h1 .w:nth-child(1){margin-left:-.015em}
+.hero h1 .w:nth-child(2){margin-left:.035em}
+.hero h1 .w:nth-child(3){margin-left:-.008em}
+.loop-word{position:relative;display:inline-block;padding:0 .04em;color:#14213d;opacity:1;animation:wordcycle 6s ease-in-out infinite;animation-delay:calc(var(--i)*2s)}
+.loop-word.practice{font-style:italic;letter-spacing:-.032em}
+.loop-word::after{content:"";position:absolute;left:.03em;right:.3em;bottom:.015em;height:.06em;border-radius:999px;background:#e9a02b;clip-path:polygon(0 38%,3% 8%,97% 0,100% 42%,98% 88%,2% 100%,0 68%);transform:scaleX(0) rotate(-.6deg);transform-origin:left center;animation:undercycle 6s cubic-bezier(.16,1,.3,1) infinite;animation-delay:calc(var(--i)*2s)}
 .hero:hover .loop-word,.hero:hover .loop-word::after{animation-play-state:paused}
-@keyframes wordcycle{0%{opacity:.26;color:var(--ink);transform:scale(1)}5%{opacity:1;color:var(--c);transform:scale(1.04)}27%{opacity:1;color:var(--c);transform:scale(1.04)}33.33%,100%{opacity:.26;color:var(--ink);transform:scale(1)}}
-@keyframes undercycle{0%{transform:scaleX(0)}7%{transform:scaleX(1)}27%{transform:scaleX(1)}33.33%,100%{transform:scaleX(0)}}
+@keyframes wordcycle{0%{color:#14213d}4%,29%{color:#2456b5}33.33%,100%{color:#14213d}}
+@keyframes undercycle{0%{transform:scaleX(0) rotate(-.6deg)}8%,29%{transform:scaleX(1) rotate(-.6deg)}33.33%,100%{transform:scaleX(0) rotate(-.6deg)}}
+.hero .eyebrow,.hero .sub,.hero-note,.hero-ctas .btn{font-family:"DM Sans",Inter,system-ui,sans-serif}
 @keyframes rise{to{opacity:1;transform:none}}
 .hero .sub{font-size:17px;color:var(--text2);line-height:1.65;margin:22px 0 24px;max-width:560px;opacity:0;animation:rise .7s cubic-bezier(.16,1,.3,1) .34s forwards}
 .hero-ctas{display:flex;gap:12px;flex-wrap:wrap;justify-content:flex-start;opacity:0;animation:rise .7s cubic-bezier(.34,1.56,.64,1) .46s forwards}
@@ -176,8 +184,10 @@ label{display:block;font-size:13px;font-weight:600;color:var(--text2);margin-bot
 @media(prefers-reduced-motion:reduce){
   .landing *,html{animation:none!important;transition:none!important;scroll-behavior:auto!important}
   .rv,.hero h1 .w,.hero .sub,.hero-ctas,.hero-note{opacity:1!important;transform:none!important}
-  .loop-word{opacity:1!important;color:var(--c)!important;transform:none!important}
-  .loop-word::after{transform:scaleX(1)!important}
+  .loop-word{opacity:1!important;color:#14213d!important;transform:none!important}
+  .loop-word::after{transform:scaleX(0) rotate(-.6deg)!important}
+  .loop-word.practice{color:#2456b5!important}
+  .loop-word.practice::after{transform:scaleX(1) rotate(-.6deg)!important}
   .marquee{transform:none}
   .octocat{transform:translateY(-50%)!important;opacity:.10!important}
   .float-icon{transform:rotate(var(--rot,0deg))!important}
@@ -843,9 +853,9 @@ function viewLanding(app){
       <div class="hero-copy">
       <span class="eyebrow">Daily coding class</span>
       <h1 aria-label="Learn. Practice. Code.">
-        <span class="w" style="--i:0" aria-hidden="true"><span class="loop-word" style="--i:0;--c:var(--amber-d)">Learn.</span></span>
-        <span class="w" style="--i:1" aria-hidden="true"><span class="loop-word" style="--i:1;--c:var(--blue)">Practice.</span></span>
-        <span class="w" style="--i:2" aria-hidden="true"><span class="loop-word" style="--i:2;--c:var(--ink)">Code.</span></span>
+        <span class="w" style="--i:0" aria-hidden="true"><span class="loop-word" style="--i:0">Learn.</span></span>
+        <span class="w" style="--i:1" aria-hidden="true"><span class="loop-word practice" style="--i:1">Practice.</span></span>
+        <span class="w" style="--i:2" aria-hidden="true"><span class="loop-word" style="--i:2">Code.</span></span>
       </h1>
       <p class="sub">Do your daily practical, submit your work, get feedback from your teacher, and track your progress — all in one simple place.</p>
       <div class="hero-ctas">
