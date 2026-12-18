@@ -8,6 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;1,9..144,400&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
 :root{
   --blue:#2563eb;--blue-d:#1d4ed8;--blue-50:#eaf0fe;--blue-100:#d3e0fc;
@@ -614,6 +615,27 @@ tbody tr:hover{background:#fdf3df}
   .landing .hero-bg .bg-icon.m-keep[data-bg-icon="graduation-cap"]{display:none}
   .landing .hero-bg .bg-icon[data-bg-icon="sparkles"]{display:block;left:31%;top:4.5%;width:16px;height:16px;opacity:.5}
 }
+
+/* ---------- Supabase student auth ---------- */
+.auth-wrap{max-width:980px;margin:18px auto 0;display:grid;grid-template-columns:minmax(0,1fr) 430px;gap:44px;align-items:start}
+.auth-copy{padding-top:28px}
+.auth-card{background:var(--surface);border:1.5px solid var(--ink);border-radius:20px;box-shadow:8px 8px 0 var(--cream),8px 8px 0 1.5px var(--ink);padding:30px}
+.auth-card h3{font-family:Georgia,serif;font-size:26px;margin-bottom:8px}
+.auth-tabs{display:grid;grid-template-columns:1fr 1fr;gap:4px;background:var(--cream);border:1.5px solid var(--ink);border-radius:999px;padding:4px;margin:20px 0 22px}
+.auth-tabs button{border-radius:999px;padding:10px 12px;font-weight:700;color:var(--text2)}
+.auth-tabs button.on{background:var(--ink);color:var(--paper)}
+.auth-form{display:grid;gap:15px}
+.auth-form input{width:100%}
+.auth-form .btn{justify-content:center;width:100%;padding:13px 22px}
+.auth-note{color:var(--text2);font-size:14px;line-height:1.65}
+.auth-fallback{border-top:1px dashed var(--border-d);margin-top:22px;padding-top:20px;display:grid;gap:10px}
+.auth-fallback .btn{justify-content:center}
+.auth-points{display:grid;gap:14px;margin-top:30px}
+.auth-points div{display:flex;gap:13px;align-items:flex-start;color:var(--text2);line-height:1.6}
+.auth-points b{color:var(--ink)}
+.auth-points .n{font-family:Georgia,serif;font-style:italic;font-weight:700;color:var(--amber-d);font-size:20px;line-height:1.2}
+.pnav-user .signout{margin-left:8px}
+@media(max-width:860px){.auth-wrap{grid-template-columns:1fr;gap:26px}.auth-copy{padding-top:4px}.auth-points{display:none}.auth-card{padding:24px 20px}}
 </style>
 </head>
 <body>
@@ -625,7 +647,9 @@ const CONFIG = {
   lessonPath: 'web-development/html',   // daily lesson code
   studentsFile: 'students.json',
   teachersFile: 'teachers.json',
-  evaluationsFile: 'evaluations.json'
+  evaluationsFile: 'evaluations.json',
+  supabaseUrl: 'https://ysbzfvgrhvcdskcugxrh.supabase.co',
+  supabasePublishableKey: 'sb_publishable_g26B8O4TXKhb2dDAw9_1tA_dufKdg5e' // publishable browser key; RLS protects data
 };
 /* ========================================== */
 
@@ -640,6 +664,154 @@ let lessons = null, students = null, teachers = null, evaluations = null;
 let msg = null; // {text, kind}
 function flash(text, kind){ msg = text ? {text, kind: kind || ''} : null; }
 function msgHtml(){ return msg ? `<div class="msg ${esc(msg.kind)}" role="status">${esc(msg.text)}</div>` : ''; }
+
+/* ---------- Supabase auth (email + password, admin allowlist) ---------- */
+let sb = null, authUser = null, member = null, authReady = null, authError = '', authMode = 'signin';
+let publishedPracticalsCache = null;
+const localFallback = () => { try{ return sessionStorage.getItem('tp_local_fallback') === '1'; }catch(e){ return false; } };
+function friendlyAuthError(e){
+  const m = String((e && e.message) || e || '');
+  if(/invalid login credentials/i.test(m)) return 'Email or password is wrong. Check both and try again.';
+  if(/email not confirmed/i.test(m)) return 'Please confirm your email first — open the confirmation mail, then sign in.';
+  if(/already registered|already exists/i.test(m)) return 'This email already has an account. Use Sign in instead.';
+  if(/password.*(at least|6)/i.test(m)) return 'Password must be at least 6 characters.';
+  if(/rate limit|too many/i.test(m)) return 'Too many tries. Wait a little, then try again.';
+  if(/failed to fetch|network/i.test(m)) return 'Could not reach the login server. Check your internet and try again.';
+  return m || 'Something went wrong. Please try again.';
+}
+async function loadMember(){
+  member = null;
+  if(!sb || !authUser) return null;
+  const {data, error} = await sb.from('members').select('*').maybeSingle();
+  if(error){
+    authError = /relation|schema|table/i.test(error.message)
+      ? 'Class backend setup is not finished yet. You can continue in local mode for now.'
+      : 'Could not check your class membership. You can check again or continue in local mode.';
+    return null;
+  }
+  if(data && data.active && data.role === 'student'){
+    member = data; authError = '';
+    let repo = '';
+    try{
+      const r = await sb.from('student_repos').select('*').eq('student_id', member.id)
+        .order('is_primary', {ascending:false}).order('created_at');
+      if(!r.error && r.data && r.data.length) repo = r.data[0].repo_full_name || '';
+    }catch(e){}
+    const old = store.get('tp_student', null);
+    store.set('tp_student', {name: member.name || (old && old.name) || 'Student', repo: repo || (old && old.repo) || '', email: member.email});
+    try{ sessionStorage.removeItem('tp_local_fallback'); }catch(e){}
+  }
+  return member;
+}
+function ensureAuth(force){
+  if(authReady && !force) return authReady;
+  authReady = (async () => {
+    authError = '';
+    if(!window.supabase){ authError = 'Login could not load. You can continue in local mode for now.'; return false; }
+    if(!sb) sb = window.supabase.createClient(CONFIG.supabaseUrl, CONFIG.supabasePublishableKey);
+    try{
+      const {data, error} = await sb.auth.getSession();
+      if(error) throw error;
+      authUser = data.session ? data.session.user : null;
+      if(authUser) await loadMember(); else member = null;
+    }catch(e){ authError = friendlyAuthError(e); authUser = null; member = null; }
+    return !!member;
+  })();
+  return authReady;
+}
+function setAuthMode(mode){ authMode = mode; render(); }
+async function submitAuth(ev){
+  ev.preventDefault();
+  const email = $('#authEmail').value.trim().toLowerCase();
+  const password = $('#authPassword').value;
+  const btn = $('#authSubmit');
+  if(btn){ btn.disabled = true; btn.textContent = authMode === 'signup' ? 'Creating account…' : 'Signing in…'; }
+  try{
+    await ensureAuth();
+    if(!sb) throw new Error(authError || 'Login could not load.');
+    if(authMode === 'signup'){
+      const opts = location.protocol.startsWith('http') ? {emailRedirectTo: location.origin + location.pathname} : undefined;
+      const {data, error} = await sb.auth.signUp({email, password, options: opts});
+      if(error) throw error;
+      if(data.session){
+        await ensureAuth(true);
+        flash(member ? 'Welcome, ' + (member.name || 'student') + '.' : 'Account created. This email is not added to the class yet — ask your teacher to add it.', member ? 'good' : 'bad');
+      }else{
+        authMode = 'signin';
+        flash('Account created. Open the confirmation mail for ' + email + ', then sign in here.', 'good');
+      }
+    }else{
+      const {error} = await sb.auth.signInWithPassword({email, password});
+      if(error) throw error;
+      await ensureAuth(true);
+      flash(member ? 'Welcome back, ' + (member.name || 'student') + '.' : 'Signed in, but this email is not added to the class yet — ask your teacher to add it.', member ? 'good' : 'bad');
+    }
+  }catch(e){ flash(friendlyAuthError(e), 'bad'); }
+  render();
+}
+async function checkMembershipAgain(){
+  await ensureAuth(true);
+  flash(member ? 'You are added to the class. Welcome!' : 'Still not added. Ask your teacher to add this exact email.', member ? 'good' : 'bad');
+  render();
+}
+function useLocalFallback(){
+  try{ sessionStorage.setItem('tp_local_fallback', '1'); }catch(e){}
+  flash('Local mode: lessons, practical and marks work with your name and repo on this device.', 'good');
+  render();
+}
+async function signOutStudent(){
+  try{ if(sb) await sb.auth.signOut(); }catch(e){}
+  authUser = null; member = null; authReady = null; publishedPracticalsCache = null;
+  try{ sessionStorage.removeItem('tp_local_fallback'); }catch(e){}
+  flash('Signed out.', 'good');
+  location.hash = '#/student';
+  render();
+}
+function viewAuth(app){
+  const notMember = !!authUser && !member;
+  const content = `<div class="auth-wrap">
+    <div class="auth-copy stu-rise" style="--i:0">
+      <span class="stu-eyebrow">Student sign in</span>
+      <h2 class="stu-h">Your class.<br><em>Your progress.</em></h2>
+      <p class="stu-sub">Sign in with the email your teacher added to the class. Lessons, practicals and marks stay linked to you.</p>
+      <div class="auth-points">
+        <div><span class="n">01</span><p><b>Teacher adds your email</b><br>Only added students can open the class account.</p></div>
+        <div><span class="n">02</span><p><b>Create your password once</b><br>Use the same email and set your own password.</p></div>
+        <div><span class="n">03</span><p><b>Learn every day</b><br>See lessons, submit practicals and check marks.</p></div>
+      </div>
+    </div>
+    <section class="auth-card stu-rise" style="--i:1" aria-label="Student account">
+      ${notMember ? `<h3>Not added yet</h3>
+        <p class="auth-note">You are signed in as <b>${esc(authUser.email || '')}</b>, but this email is not in the class list yet. Ask your teacher to add this exact email, then check again.</p>
+        ${authError ? `<p class="auth-note" style="margin-top:10px">${esc(authError)}</p>` : ''}
+        <div style="display:grid;gap:10px;margin-top:20px">
+          <button class="btn" onclick="checkMembershipAgain()">Check again</button>
+          <button class="btn ghost" onclick="signOutStudent()">Use a different email</button>
+        </div>`
+      : `<h3>${authMode === 'signup' ? 'Create student account' : 'Welcome back'}</h3>
+        <p class="auth-note">${authMode === 'signup' ? 'Use only the email your teacher added.' : 'Sign in to continue your lessons.'}</p>
+        <div class="auth-tabs" role="tablist">
+          <button type="button" class="${authMode === 'signin' ? 'on' : ''}" onclick="setAuthMode('signin')">Sign in</button>
+          <button type="button" class="${authMode === 'signup' ? 'on' : ''}" onclick="setAuthMode('signup')">Create account</button>
+        </div>
+        <form class="auth-form" onsubmit="submitAuth(event)">
+          <div><label for="authEmail">Email</label>
+            <input id="authEmail" type="email" autocomplete="email" required placeholder="you@example.com"></div>
+          <div><label for="authPassword">Password</label>
+            <input id="authPassword" type="password" autocomplete="${authMode === 'signup' ? 'new-password' : 'current-password'}" required minlength="6" placeholder="Your password"></div>
+          <button class="btn lg" id="authSubmit" type="submit">${authMode === 'signup' ? 'Create account' : 'Sign in'}</button>
+        </form>
+        ${authError ? `<p class="auth-note" style="margin-top:14px">${esc(authError)}</p>` : ''}`}
+      <div class="auth-fallback">
+        <p class="auth-note">No account yet, or backend is being set up? Continue on this device with your name and GitHub repo.</p>
+        <button class="btn ghost" onclick="useLocalFallback()">Continue in local mode</button>
+      </div>
+    </section>
+  </div>`;
+  app.innerHTML = shell({role:'Student', title:'Student sign in', nav:STUDENT_NAV, active:'dashboard',
+    user: authUser ? `<button class="btn ghost sm" onclick="signOutStudent()">Sign out</button>` : '', content, cls:'student'});
+}
+
 
 /* ---------- GitHub data layer ----------
    Primary: GitHub API. Fallback for file listing: jsDelivr data API
@@ -1045,17 +1217,28 @@ const STUDENT_NAV = [
 ];
 function studentUser(){
   const me = store.get('tp_student', null);
+  if(member) return `<div class="pnav-user"><span class="avatar">${esc((member.name || 'S').trim().charAt(0).toUpperCase() || 'S')}</span>
+    <span class="who"><b>${esc(member.name || 'Student')}</b><span class="mono">${esc(member.email || '')}</span></span>
+    <button class="btn ghost sm signout" onclick="signOutStudent()">Sign out</button></div>`;
   if(!me) return `<a class="btn sm" href="#/student/practicals">Add your name</a>`;
   return `<div class="pnav-user"><span class="avatar">${esc(me.name.trim().charAt(0).toUpperCase() || 'S')}</span>
-    <span class="who"><b>${esc(me.name)}</b><span class="mono">${esc(me.repo)}</span></span></div>`;
+    <span class="who"><b>${esc(me.name)}</b><span class="mono">${esc(me.repo || 'Local mode')}</span></span>
+    ${localFallback() ? '<button class="btn ghost sm signout" onclick="signOutStudent()">Sign in</button>' : ''}</div>`;
 }
 
 /* ================= STUDENT PORTAL ================= */
 async function viewStudent(app, page, arg){
   const titles = {dashboard:'Dashboard', lessons:'Lessons', lesson:'Lesson workspace',
     practicals:'My practical', feedback:'Marks'};
+  const pendingMsg = msg;
   app.innerHTML = shell({role:'Student', title:titles[page] || 'Student', nav:STUDENT_NAV,
     active: page === 'lesson' ? 'lessons' : page, user:studentUser(), content: skel(3), cls:'student'});
+  await ensureAuth();
+  msg = pendingMsg;
+  if(!member && !localFallback()){ viewAuth(app); msg = null; return; }
+  app.innerHTML = shell({role:'Student', title:titles[page] || 'Student', nav:STUDENT_NAV,
+    active: page === 'lesson' ? 'lessons' : page, user:studentUser(), content: skel(3), cls:'student'});
+  msg = null;
   const el = $('#page');
   try{
     if(page === 'dashboard') await studentDashboard(el);
@@ -1098,19 +1281,24 @@ async function studentDashboard(el){
       <a class="stu-rise" style="--i:4" href="#/student/practicals"><span class="no">02</span><b>My practical</b><p>Upload your work and submit it.</p></a>
       <a class="stu-rise" style="--i:5" href="#/student/feedback"><span class="no">03</span><b>Marks</b><p>See your marks and remarks.</p></a>
     </div>
-    ${!me ? `<div class="stu-panel stu-rise" style="--i:6;margin-top:36px"><h3>Add your name and GitHub repo</h3>
-      <p class="hint">You need this to submit practicals and see your marks. It is saved only in your browser.</p>
+    ${(!me || !me.repo) ? `<div class="stu-panel stu-rise" style="--i:6;margin-top:36px"><h3>${member ? 'Add your GitHub repo' : 'Add your name and GitHub repo'}</h3>
+      <p class="hint">You need this to submit practicals and see your marks. ${member ? 'It is saved to your class account.' : 'It is saved only in your browser.'}</p>
       <div class="row" style="margin-top:16px">
-        <div style="flex:1;min-width:160px"><label>Your name</label><input id="meName" style="width:100%" placeholder="e.g. Rahul"></div>
-        <div style="flex:2;min-width:220px"><label>GitHub repo (owner/repo)</label><input id="meRepo" style="width:100%" placeholder="e.g. rahul123/my-practical"></div>
+        <div style="flex:1;min-width:160px"><label>Your name</label><input id="meName" style="width:100%" value="${esc(me?.name || '')}" placeholder="e.g. Rahul"></div>
+        <div style="flex:2;min-width:220px"><label>GitHub repo (owner/repo)</label><input id="meRepo" style="width:100%" value="${esc(me?.repo || '')}" placeholder="e.g. rahul123/my-practical"></div>
         <button class="btn" onclick="saveMe()">Save</button>
       </div></div>` : ''}`;
 }
-function saveMe(){
+async function saveMe(){
   const name = $('#meName').value.trim();
   const repo = $('#meRepo').value.trim().replace(/^https:\/\/github\.com\//,'').replace(/\/$/,'');
   if(!name || !/^[^/\s]+\/[^/\s]+$/.test(repo)){ flash('Enter your name and your repo in owner/repo format.', 'bad'); render(); return; }
-  store.set('tp_student', {name, repo});
+  store.set('tp_student', {name, repo, email: member ? member.email : ''});
+  if(member && sb){
+    const {error} = await sb.from('student_repos')
+      .upsert({student_id: member.id, repo_full_name: repo, is_primary: true}, {onConflict:'student_id,repo_full_name'});
+    if(error){ flash('Saved on this device, but account sync failed: ' + error.message, 'bad'); render(); return; }
+  }
   flash('Saved, ' + name + '. Now submit your work from My practical.', 'good');
   render();
 }
@@ -1178,7 +1366,7 @@ async function studentPracticals(el){
       <div class="step"><div class="n">03</div><h3>Submit</h3><p>Submit it in one tap.</p></div>
     </div>
     <div class="stu-panel stu-rise" style="--i:2"><h3>Step 1 — your details</h3>
-      <p class="hint">Saved only in your browser. Your code stays in your own GitHub repo.</p>
+      <p class="hint">${member ? 'Saved to your class account.' : 'Saved only in your browser.'} Your code stays in your own GitHub repo.</p>
       <div class="row" style="margin-top:16px">
         <div style="flex:1;min-width:160px"><label>Your name</label>
           <input id="meName" style="width:100%" value="${esc(me?.name || '')}" placeholder="e.g. Rahul"></div>
@@ -1186,12 +1374,36 @@ async function studentPracticals(el){
           <input id="meRepo" style="width:100%" value="${esc(me?.repo || '')}" placeholder="e.g. rahul123/my-practical"></div>
         <button class="btn" onclick="saveMe()">Save</button>
       </div></div>
-    ${me ? `<h3 class="serif" style="font-size:23px;margin:6px 0 16px">Step 2 — pick your file</h3>` : ''}
-    <div id="myFiles">${me ? skel(2) : `<div class="empty"><b>Connect your repo first</b>Save your name and repo above to see your files here.</div>`}</div>
+    <div id="practicalPick"></div>
+    ${me && me.repo ? `<h3 class="serif" style="font-size:23px;margin:6px 0 16px">Step 2 — pick your file</h3>` : ''}
+    <div id="myFiles">${me && me.repo ? skel(2) : `<div class="empty"><b>Connect your repo first</b>Save your name and repo above to see your files here.</div>`}</div>
     <div id="myWs" style="margin-top:26px"></div>
     <div id="mySubs" style="margin-top:26px"></div>`;
-  renderMySubs();
-  if(me) browseRepo($('#myFiles'), me.repo, '', item => openMyFile(me, item));
+  renderMySubs(); loadPracticalPicker();
+  if(me && me.repo) browseRepo($('#myFiles'), me.repo, '', item => openMyFile(me, item));
+}
+
+async function loadPracticalPicker(){
+  const box = $('#practicalPick'); if(!box) return;
+  if(!member || !sb){ box.innerHTML = ''; return; }
+  try{
+    if(!publishedPracticalsCache){
+      const {data, error} = await sb.from('practicals').select('*').eq('published', true)
+        .order('due_date', {ascending:true, nullsFirst:false}).order('created_at', {ascending:false});
+      if(error) throw error;
+      publishedPracticalsCache = data || [];
+    }
+    if(!publishedPracticalsCache.length){ box.innerHTML = ''; return; }
+    const saved = sessionStorage.getItem('tp_practical_id') || publishedPracticalsCache[publishedPracticalsCache.length - 1].id;
+    box.innerHTML = `<div class="stu-panel"><h3>Today's practical</h3>
+      <p class="hint">Choose the practical you are submitting. Your submission and marks will stay in your account.</p>
+      <label for="practicalSelect" style="margin-top:14px">Practical</label>
+      <select id="practicalSelect" style="width:100%;max-width:560px">
+        ${publishedPracticalsCache.map(p => `<option value="${esc(p.id)}" ${p.id === saved ? 'selected' : ''}>${esc(p.title)}${p.due_date ? ' · due ' + esc(p.due_date) : ''} · ${esc(p.max_marks)} marks</option>`).join('')}
+      </select></div>`;
+    $('#practicalSelect').onchange = e => sessionStorage.setItem('tp_practical_id', e.target.value);
+    sessionStorage.setItem('tp_practical_id', $('#practicalSelect').value);
+  }catch(e){ box.innerHTML = ''; }
 }
 function renderMySubs(){
   const subs = store.get('tp_subs', []);
@@ -1234,11 +1446,31 @@ async function openMyFile(me, item){
     <div id="myWsInner"></div>
     <div class="row" style="margin-top:14px">
       <button class="btn lg" id="submitBtn">Submit practical →</button>
-      <span class="hint">A GitHub issue will open — press Submit there to send your submission.</span>
+      <span class="hint">${member ? 'It will be saved to your class account.' : 'A GitHub issue will open — press Submit there to send your submission.'}</span>
     </div>`;
   mountWorkspace($('#myWsInner'), {repo: me.repo, item, tall: true});
   box.scrollIntoView({behavior:'smooth'});
-  $('#submitBtn').onclick = () => {
+  $('#submitBtn').onclick = async () => {
+    const btn = $('#submitBtn');
+    const practicalId = sessionStorage.getItem('tp_practical_id');
+    if(member && sb && practicalId){
+      btn.disabled = true; btn.textContent = 'Submitting…';
+      const {error} = await sb.from('submissions').upsert({
+        practical_id: practicalId, student_id: member.id, repo_full_name: me.repo,
+        file_path: item.path, status: 'submitted', submitted_at: new Date().toISOString()
+      }, {onConflict:'practical_id,student_id'});
+      btn.disabled = false; btn.textContent = 'Submit practical →';
+      if(!error){
+        const subs = store.get('tp_subs', []);
+        subs.push({path: item.path, repo: me.repo, when: new Date().toLocaleString('en-IN')});
+        store.set('tp_subs', subs); renderMySubs();
+        const m = document.createElement('div'); m.className = 'msg good';
+        m.textContent = 'Submitted to your class account. Your marks will appear on the Marks page.';
+        $('#page').prepend(m); window.scrollTo({top:0, behavior:'smooth'});
+        return;
+      }
+      flash('Account submission failed (' + error.message + '). Opening GitHub fallback instead.', 'bad');
+    }
     const subs = store.get('tp_subs', []);
     subs.push({path: item.path, repo: me.repo, when: new Date().toLocaleString('en-IN')});
     store.set('tp_subs', subs); renderMySubs();
@@ -1252,25 +1484,46 @@ async function openMyFile(me, item){
   };
 }
 async function studentFeedback(el){
-  await loadAll();
   const me = store.get('tp_student', null);
+  let supabaseMarks = null;
+  if(member && sb){
+    try{
+      const {data, error} = await sb.from('submissions')
+        .select('*, practicals(title,max_marks), reviews(marks,remarks,status,reviewed_at)')
+        .eq('student_id', member.id).order('submitted_at', {ascending:false});
+      if(!error && data && data.length){
+        supabaseMarks = data.map(s => {
+          const r = Array.isArray(s.reviews) ? s.reviews[0] : s.reviews;
+          return {
+            path: (s.practicals && s.practicals.title) || s.file_path || 'Practical',
+            marks: r ? r.marks : '', maxMarks: (s.practicals && s.practicals.max_marks) || 10,
+            remark: r ? r.remarks : 'Submitted. Awaiting review.',
+            status: r ? (r.status === 'graded' ? 'Graded' : 'Changes requested')
+                      : (s.status === 'changes_requested' ? 'Changes requested' : 'Submitted'),
+            when: new Date((r && r.reviewed_at) || s.submitted_at).toLocaleDateString('en-IN')
+          };
+        });
+      }
+    }catch(e){}
+  }
+  if(!supabaseMarks) await loadAll();
   const head = `<div class="stu-rise" style="--i:0"><span class="stu-eyebrow">Marks</span>
     <h2 class="stu-h">Your marks. <em>Your feedback.</em></h2></div>`;
-  if(!me){
+  if(!supabaseMarks && (!me || !me.repo)){
     el.innerHTML = head + `<div class="empty" style="margin-top:32px"><b>Connect your repo first</b>Your marks are linked to your repo. Save your name and repo on the My practical page.<br><a class="btn" href="#/student/practicals">Open practical page</a></div>`;
     return;
   }
-  const mine = evaluations.filter(e => e.studentRepo === me.repo).slice().reverse();
+  const mine = supabaseMarks || evaluations.filter(e => e.studentRepo === me.repo).slice().reverse();
   const graded = mine.filter(e => e.marks !== '' && e.marks != null);
-  const avg = graded.length ? (graded.reduce((a,e) => a + (+e.marks || 0), 0) / graded.length).toFixed(1) : null;
+  const avg = graded.length ? (graded.reduce((a,e) => a + ((+e.marks || 0) / (+e.maxMarks || 10) * 10), 0) / graded.length).toFixed(1) : null;
   el.innerHTML = head + (mine.length ? `
     ${avg ? `<div class="progress-line stu-rise" style="--i:1"><b>Average ${avg} / 10</b>
       <div class="bar"><i style="width:${avg * 10}%"></i></div><span>${graded.length} graded</span></div>` : ''}
     <div class="marks-list">${mine.map((e, r) => `<div class="mark-row stu-rise" style="--i:${Math.min(r+2,9)}">
       <b>${esc(pretty(String(e.path).split('/').pop()))}</b>
-      <span class="mark-score">${e.marks !== '' && e.marks != null ? esc(e.marks) + '<small> / 10</small>' : '—'}</span>
+      <span class="mark-score">${e.marks !== '' && e.marks != null ? esc(e.marks) + '<small> / ' + esc(e.maxMarks || 10) + '</small>' : '—'}</span>
       <span class="remark">${esc(e.remark || 'No remark yet.')}</span>
-      <span style="text-align:right"><span class="badge ${e.status === 'Graded' ? 'ok' : 'warn'}">${esc(e.status)}</span>
+      <span style="text-align:right"><span class="badge ${e.status === 'Graded' ? 'ok' : e.status === 'Submitted' ? '' : 'warn'}">${esc(e.status)}</span>
       <div class="when" style="margin-top:6px">${esc(e.when || '')}</div></span>
     </div>`).join('')}</div>
     <p class="hint" style="margin-top:18px">See "Changes requested"? Read the remark, fix your code, push it again, and resubmit from My practical.</p>`
