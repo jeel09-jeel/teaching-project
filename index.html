@@ -655,6 +655,7 @@ const CONFIG = {
 
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const lessonTitle = l => (l && l.title) ? l.title : pretty(l.name);
 const pretty = n => n.replace(/[-_]/g,' ').replace(/\.html?$/i,'').replace(/\b\w/g, c => c.toUpperCase());
 const store = {
   get(k, d){ try{ const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; }catch(e){ return d; } },
@@ -866,6 +867,7 @@ async function listDirJsdelivr(repo, path){
   });
 }
 async function fetchCode(item){
+  if(item.code_html) return item.code_html;
   const r = await fetch(item.download_url);
   if(!r.ok) throw new Error('Could not open the file (' + r.status + ').');
   return r.text();
@@ -887,9 +889,30 @@ async function loadJsonFile(file){
 }
 async function loadLessons(force){
   if(lessons && !force) return lessons;
-  const items = await listDir(CONFIG.repo, CONFIG.lessonPath);
-  lessons = items.filter(i => i.type === 'file' && /\.html?$/i.test(i.name))
-    .sort((a,b) => a.path.localeCompare(b.path, undefined, {numeric:true}));
+  let gh = [];
+  try{
+    const items = await listDir(CONFIG.repo, CONFIG.lessonPath);
+    gh = items.filter(i => i.type === 'file' && /\.html?$/i.test(i.name))
+      .sort((a,b) => a.path.localeCompare(b.path, undefined, {numeric:true}));
+  }catch(e){}
+  let db = [];
+  try{
+    if(sb){
+      const {data, error} = await sb.from('lessons').select('*').eq('published', true)
+        .order('lesson_date', {ascending:true}).order('created_at', {ascending:true});
+      if(!error && data) db = data.map(r => ({
+        id: r.id, source: 'supabase', title: r.title, topic: r.topic || '',
+        lesson_date: r.lesson_date, code_html: r.code_html || '',
+        name: r.title, path: r.github_path || ('lecture/' + r.id),
+        github_path: r.github_path || '',
+        download_url: r.github_path ? rawUrl(CONFIG.repo, r.github_path) : '',
+        html_url: r.github_path ? ghUrl(CONFIG.repo, r.github_path) : ''
+      }));
+    }
+  }catch(e){}
+  const byPath = new Map(gh.map(i => [i.path, i]));
+  db.forEach(i => { if(i.github_path && byPath.has(i.github_path)) byPath.set(i.github_path, i); else byPath.set(i.path, i); });
+  lessons = [...byPath.values()];
   return lessons;
 }
 async function loadAll(force){
@@ -924,12 +947,16 @@ function highlight(code){
   out += escText(code.slice(last));
   return out.split('\n').map((l, i) => `<span class="ln">${i+1}</span>${l}`).join('\n');
 }
+const LINK_FIX = `<script>document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('a[href]');if(!a)return;var h=a.getAttribute('href');if(!h||/^(mailto:|tel:|javascript:)/i.test(h))return;if(h.charAt(0)==='#'){e.preventDefault();var t=document.getElementById(h.slice(1))||document.querySelector('[name="'+h.slice(1)+'"]');if(t)t.scrollIntoView({behavior:'smooth'});return;}e.preventDefault();var u=new URL(h,document.baseURI).href;var m=null;var pre='https://raw.githubusercontent.com/';if(u.indexOf(pre)===0){var parts=u.slice(pre.length).split('/');if(parts.length>3&&parts[2]==='main'){var fp=parts.slice(3).join('/').split(/[?#]/)[0];if(/[.](html|htm)$/i.test(fp))m=[u,parts[0]+'/'+parts[1],fp];}}if(m)u='https://htmlpreview.github.io/?https://github.com/'+m[1]+'/blob/main/'+m[2];window.open(u,'_blank','noopener');},true);<\/script>`;
 function srcdocWithBase(code, repo, path){
-  const dir = path.includes('/') ? path.slice(0, path.lastIndexOf('/') + 1) : '';
+  const realPath = (path && !path.startsWith('lecture/')) ? path : (CONFIG.lessonPath + '/');
+  const dir = realPath.includes('/') ? realPath.slice(0, realPath.lastIndexOf('/') + 1) : '';
   const base = `<base href="https://raw.githubusercontent.com/${repo}/main/${dir}">`;
-  if(/<head[^>]*>/i.test(code)) return code.replace(/<head[^>]*>/i, h => h + base);
-  if(/<html[^>]*>/i.test(code)) return code.replace(/<html[^>]*>/i, h => h + '<head>' + base + '</head>');
-  return base + code;
+  let out;
+  if(/<head[^>]*>/i.test(code)) out = code.replace(/<head[^>]*>/i, h => h + base);
+  else if(/<html[^>]*>/i.test(code)) out = code.replace(/<html[^>]*>/i, h => h + '<head>' + base + '</head>');
+  else out = base + code;
+  return /<\/body>/i.test(out) ? out.replace(/<\/body>/i, LINK_FIX + '</body>') : out + LINK_FIX;
 }
 
 /* ---------- workspace component ---------- */
@@ -942,7 +969,7 @@ async function mountWorkspace(el, {repo, item, tall, extraBar}){
       <span class="seg ws-tabs"><button data-wstab="code">Code</button><button data-wstab="output" class="active">Output</button></span>
       <span class="seg"><button data-vp="desktop" class="active">Desktop</button><button data-vp="mobile">Mobile</button></span>
       ${extraBar || ''}
-      <a class="btn ghost sm" href="${esc(item.html_url || ghUrl(repo, item.path))}" target="_blank" rel="noopener">GitHub</a>
+      ${item.html_url || (item.path && !item.path.startsWith('lecture/')) ? `<a class="btn ghost sm" href="${esc(item.html_url || ghUrl(repo, item.path))}" target="_blank" rel="noopener">GitHub</a>` : ''}
     </div>
     <div class="ws-body">
       <div class="pane pane-code" style="flex:1">
@@ -952,7 +979,7 @@ async function mountWorkspace(el, {repo, item, tall, extraBar}){
       <div class="divider" title="Drag to resize"></div>
       <div class="pane pane-out" style="flex:1">
         <div class="pane-head">Live output <button data-act="reload">Reload</button></div>
-        <div class="out-wrap"><iframe sandbox="allow-scripts" title="Live output"></iframe></div>
+        <div class="out-wrap"><iframe sandbox="allow-scripts allow-popups allow-popups-to-escape-sandbox" title="Live output"></iframe></div>
       </div>
     </div></div>`;
   const ws = el.querySelector('.ws');
@@ -1313,11 +1340,11 @@ async function studentLessons(el){
     <div id="lessonGrid"></div>`;
   const draw = () => {
     const q = $('#lessonSearch').value.trim().toLowerCase();
-    const rows = list.map((l, i) => ({l, i})).filter(({l}) => !q || (l.name + l.path).toLowerCase().includes(q));
+    const rows = list.map((l, i) => ({l, i})).filter(({l}) => !q || (l.name + ' ' + (l.title||'') + ' ' + (l.topic||'') + ' ' + l.path).toLowerCase().includes(q));
     $('#lessonGrid').innerHTML = rows.length ? `<div class="lesson-rows">${rows.map(({l, i}, r) => `
       <button class="lesson-row stu-rise" style="--i:${Math.min(r,8)}" onclick="location.hash='#/student/lesson/${i}'">
         <span class="no">${String(i+1).padStart(2,'0')}</span>
-        <span><b>${esc(pretty(l.name))}</b><small>Lesson ${i+1} of ${list.length}</small></span>
+        <span><b>${esc(lessonTitle(l))}</b><small>Lesson ${i+1} of ${list.length}${l.topic ? ' · ' + esc(l.topic) : ''}${l.lesson_date ? ' · ' + esc(l.lesson_date) : ''}</small></span>
         ${done.includes(l.path) ? '<span class="done-badge">✓ Done</span>' : '<span></span>'}
         <span class="arr">→</span>
       </button>`).join('')}</div>`
@@ -1332,9 +1359,9 @@ async function lessonWorkspace(el, idx, base){
   const done = store.get('tp_done', []);
   const isDone = done.includes(item.path);
   el.innerHTML = `
-    <div class="crumbs"><button onclick="location.hash='${base}/lessons'">Lessons</button> / <span>${esc(pretty(item.name))}</span></div>
+    <div class="crumbs"><button onclick="location.hash='${base}/lessons'">Lessons</button> / <span>${esc(lessonTitle(item))}</span></div>
     <div class="stu-rise" style="--i:0;margin-bottom:22px"><span class="stu-eyebrow">Lesson ${idx+1} of ${list.length}</span>
-      <h2 class="stu-h" style="font-size:clamp(28px,3.6vw,42px)">${esc(pretty(item.name))}</h2>
+      <h2 class="stu-h" style="font-size:clamp(28px,3.6vw,42px)">${esc(lessonTitle(item))}</h2>
       <p class="stu-sub">Code and live output, side by side.</p></div>
     <div id="wsBox"></div>
     <div class="row" style="margin-top:16px;justify-content:space-between">
@@ -1441,7 +1468,7 @@ async function browseRepo(el, repo, path, onFile){
 async function openMyFile(me, item){
   const box = $('#myWs');
   box.innerHTML = `<div style="margin-bottom:20px"><span class="stu-eyebrow">Step 3 — check and submit</span>
-    <h2 class="stu-h" style="font-size:clamp(26px,3.4vw,38px)">${esc(pretty(item.name))}</h2>
+    <h2 class="stu-h" style="font-size:clamp(26px,3.4vw,38px)">${esc(lessonTitle(item))}</h2>
     <p class="stu-sub">Check the output. If it looks right, submit it.</p></div>
     <div id="myWsInner"></div>
     <div class="row" style="margin-top:14px">
