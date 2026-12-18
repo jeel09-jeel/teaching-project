@@ -654,7 +654,7 @@ const CONFIG = {
 /* ========================================== */
 
 const $ = s => document.querySelector(s);
-const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const lessonTitle = l => (l && l.title) ? l.title : pretty(l.name);
 const pretty = n => n.replace(/[-_]/g,' ').replace(/\.html?$/i,'').replace(/\b\w/g, c => c.toUpperCase());
 const store = {
@@ -761,6 +761,7 @@ function useLocalFallback(){
   render();
 }
 async function signOutStudent(){
+  try{ Object.keys(localStorage).filter(k=>/^(tp_|teaching|student|sb-)/i.test(k)).forEach(k=>localStorage.removeItem(k)); sessionStorage.clear(); }catch(e){}
   try{ if(sb) await sb.auth.signOut(); }catch(e){}
   authUser = null; member = null; authReady = null; publishedPracticalsCache = null;
   try{ sessionStorage.removeItem('tp_local_fallback'); }catch(e){}
@@ -799,7 +800,7 @@ function viewAuth(app){
           <div><label for="authEmail">Email</label>
             <input id="authEmail" type="email" autocomplete="email" required placeholder="you@example.com"></div>
           <div><label for="authPassword">Password</label>
-            <input id="authPassword" type="password" autocomplete="${authMode === 'signup' ? 'new-password' : 'current-password'}" required minlength="6" placeholder="Your password"></div>
+            <input id="authPassword" type="password" autocomplete="${authMode === 'signup' ? 'new-password' : 'current-password'}" required minlength="${authMode === 'signup' ? 10 : 1}" placeholder="${authMode === 'signup' ? 'At least 10 characters' : 'Your password'}"></div>
           <button class="btn lg" id="authSubmit" type="submit">${authMode === 'signup' ? 'Create account' : 'Sign in'}</button>
         </form>
         ${authError ? `<p class="auth-note" style="margin-top:14px">${esc(authError)}</p>` : ''}`}
@@ -1318,7 +1319,8 @@ async function studentDashboard(el){
 }
 async function saveMe(){
   const name = $('#meName').value.trim();
-  const repo = $('#meRepo').value.trim().replace(/^https:\/\/github\.com\//,'').replace(/\/$/,'');
+  const repo = $('#meRepo').value.trim().replace(/^https:\/\/github\.com\//,'').replace(/\.git$/,'').replace(/\/$/,'');
+  if(repo && !/^[A-Za-z0-9](?:[A-Za-z0-9-]{0,38})\/[A-Za-z0-9._-]{1,100}$/.test(repo)){ alert('Enter GitHub repo like username/repo-name'); return; }
   if(!name || !/^[^/\s]+\/[^/\s]+$/.test(repo)){ flash('Enter your name and your repo in owner/repo format.', 'bad'); render(); return; }
   store.set('tp_student', {name, repo, email: member ? member.email : ''});
   if(member && sb){
