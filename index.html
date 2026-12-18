@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="description" content="Daily coding class platform — lessons, practical submissions, teacher feedback, and progress tracking for the whole class.">
+<meta name="description" content="Daily coding class platform — lessons, practical submissions, feedback, and progress tracking for the whole class.">
 <title>Teaching Project — Daily Code Class</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -536,22 +536,6 @@ tbody tr:hover{background:#fdf3df}
 </head>
 <body>
 <div id="app"></div>
-<div class="overlay" id="tokenOverlay">
-  <div class="modal" role="dialog" aria-labelledby="tokenTitle">
-    <h2 id="tokenTitle">Teacher and admin sign-in</h2>
-    <p class="hint">Enter your GitHub token. We will check that it can write to the class repo
-    (<span class="mono">theeasylearn/frontend55</span>).
-    The token stays only in this browser tab — it is never saved or sent anywhere else.</p>
-    <label for="tokenInput" style="margin-top:14px">GitHub token</label>
-    <input id="tokenInput" type="password" placeholder="github_pat_…" autocomplete="off">
-    <div class="row" style="margin-top:18px">
-      <button class="btn" id="tokenLoginBtn">Sign in</button>
-      <button class="btn ghost" id="tokenCancelBtn">Close</button>
-    </div>
-    <p class="hint" style="margin-top:14px">To create a token: GitHub → Settings → Developer settings →
-    Fine-grained tokens → select only the class repo → Contents: Read and write.</p>
-  </div>
-</div>
 <script>
 /* ================= CONFIG ================= */
 const CONFIG = {
@@ -579,14 +563,12 @@ function msgHtml(){ return msg ? `<div class="msg ${esc(msg.kind)}" role="status
    Primary: GitHub API. Fallback for file listing: jsDelivr data API
    (GitHub unauthenticated rate limit runs out quickly on a shared IP). */
 async function gh(path, opts){
-  const token = sessionStorage.getItem('adminToken');
   const headers = Object.assign({'Accept':'application/vnd.github+json'}, opts && opts.headers);
-  if(token) headers['Authorization'] = 'Bearer ' + token;
   const r = await fetch('https://api.github.com/' + path, Object.assign({}, opts, {headers}));
   if(!r.ok){
     const e = new Error(r.status === 403 ? 'GitHub rate limit reached. Please refresh after a short while.' :
       r.status === 404 ? 'Repository or file not found. Check the name — the repository must be public.' :
-      r.status === 401 ? 'The token is invalid or has expired.' :
+      r.status === 401 ? 'GitHub sign-in is not available on this site.' :
       'GitHub did not respond (' + r.status + ').');
     e.status = r.status; throw e;
   }
@@ -649,18 +631,6 @@ async function loadJsonFile(file){
     throw e;
   }
 }
-async function saveJsonFile(file, data, message){
-  if(!sessionStorage.getItem('adminToken')) throw new Error('Please sign in as teacher/admin first.');
-  let sha;
-  try{ sha = (await gh(`repos/${CONFIG.repo}/contents/${file}`)).sha; }
-  catch(e){ if(e.status !== 404) throw e; }
-  await gh(`repos/${CONFIG.repo}/contents/${file}`, {
-    method: 'PUT', headers: {'Content-Type':'application/json'},
-    body: JSON.stringify({ message,
-      content: btoa(unescape(encodeURIComponent(JSON.stringify(data, null, 2)))),
-      ...(sha ? {sha} : {}) })
-  });
-}
 async function loadLessons(force){
   if(lessons && !force) return lessons;
   const items = await listDir(CONFIG.repo, CONFIG.lessonPath);
@@ -678,45 +648,6 @@ async function loadAll(force){
   return {students, teachers, evaluations};
 }
 const evalFor = (repo, path) => (evaluations || []).find(e => e.studentRepo === repo && e.path === path);
-
-/* ---------- auth (no fake auth) ---------- */
-const isStaff = () => !!sessionStorage.getItem('adminToken');
-async function verifyToken(token){
-  sessionStorage.setItem('adminToken', token);
-  try{
-    const repo = await gh(`repos/${CONFIG.repo}`);
-    if(!repo.permissions || !repo.permissions.push) throw new Error('nopush');
-    return true;
-  }catch(e){ sessionStorage.removeItem('adminToken'); throw e; }
-}
-function openTokenModal(after){
-  const ov = $('#tokenOverlay'); ov.classList.add('open');
-  $('#tokenInput').value = ''; $('#tokenInput').focus();
-  $('#tokenCancelBtn').onclick = () => ov.classList.remove('open');
-  ov.onclick = e => { if(e.target === ov) ov.classList.remove('open'); };
-  $('#tokenLoginBtn').onclick = async () => {
-    const token = $('#tokenInput').value.trim();
-    if(!token) return;
-    const btn = $('#tokenLoginBtn'); btn.disabled = true; btn.textContent = 'Checking…';
-    try{
-      await verifyToken(token);
-      ov.classList.remove('open');
-      flash('Signed in. Your token can write to the class repo.', 'good');
-      if(after) after(); else render();
-    }catch(e){
-      flash(e.message === 'nopush'
-        ? 'This token cannot write to the class repo, so you were not signed in.'
-        : 'Sign-in failed: ' + e.message, 'bad');
-      ov.classList.remove('open'); render();
-    }
-    btn.disabled = false; btn.textContent = 'Sign in';
-  };
-}
-function staffGate(role){
-  return `<div class="empty"><b>Please sign in</b>
-    This area is only for teachers and admin. Sign in with a GitHub token that can write to the class repo.
-    <br><button class="btn" onclick="openTokenModal()">Sign in with GitHub token</button></div>`;
-}
 
 /* ---------- code highlighting (simple, safe) ---------- */
 function highlight(code){
@@ -839,9 +770,7 @@ function viewLanding(app){
       <a href="#features">Features</a><a href="#how">How it works</a>
     </nav>
     <div class="signin-group">
-      <a class="btn ghost sm" href="#/student">Student</a>
-      <a class="btn ghost sm" href="#/teacher">Teacher</a>
-      <a class="btn sm" href="#/admin">Admin</a>
+      <a class="btn sm" href="#/student">Student sign in</a>
     </div>
   </div></header>
   <div class="wrap">
@@ -898,7 +827,7 @@ function viewLanding(app){
         <span class="w" style="--i:1" aria-hidden="true"><span class="loop-word practice" style="--i:1">Practice.</span></span>
         <span class="w" style="--i:2" aria-hidden="true"><span class="loop-word" style="--i:2">Code.</span></span>
       </h1>
-      <p class="sub">Do your daily practical, submit your work, get feedback from your teacher, and track your progress — all in one simple place.</p>
+      <p class="sub">Do your daily practical, submit your work, get feedback on your work, and track your progress — all in one simple place.</p>
       <div class="hero-ctas">
         <a class="btn lg" href="#/student">Student sign in</a>
         <a class="btn ghost lg" href="#features">See features</a>
@@ -919,10 +848,10 @@ function viewLanding(app){
       <div class="feat-list">
         ${feat('01', 'Learn better', 'Each day\'s lesson is published to the class in sequence, so everyone learns the same topic and nobody falls behind.', 0)}
         ${feat('02', 'Upload code', 'Connect your own GitHub repository and submit the day\'s practical in a few clicks. Submissions stay organised, student by student.', 60)}
-        ${feat('03', 'Get feedback', 'The teacher reviews each submission, gives marks out of ten, adds a status, and writes remarks you can act on.', 120)}
+        ${feat('03', 'Get feedback', 'Each submission is reviewed with marks out of ten, a status, and remarks you can act on.', 120)}
         ${feat('04', 'Track progress', 'Lessons done, practicals submitted, and marks received are tracked for every student, so it is easy to see who is keeping up.', 180)}
         ${feat('05', 'Practice daily', 'Small daily practicals build a strong habit. Push new work to GitHub and it shows up in class automatically.', 240)}
-        ${feat('06', 'Made for the whole class', 'Students submit work, teachers review it, and class lists stay organised — everyone sees the same up-to-date information.', 300)}
+        ${feat('06', 'Made for the whole class', 'Submit your work, see your feedback, and track your progress — everything stays organised in one place.', 300)}
       </div>
     </section>
 
@@ -932,11 +861,11 @@ function viewLanding(app){
       <p class="lede rv" style="--d:120ms">Four simple steps, repeated every class day.</p>
       <div class="steps rv">
         <div class="step"><div class="n">01</div><h3>Learn the lesson</h3>
-          <p>The teacher publishes the day\'s lesson, and the whole class can open it.</p></div>
+          <p>Open the day\'s lesson and see the code with its live output.</p></div>
         <div class="step"><div class="n">02</div><h3>Practice and upload</h3>
           <p>Study the lesson, finish the day\'s practical, and upload your code to GitHub.</p></div>
         <div class="step"><div class="n">03</div><h3>Get feedback</h3>
-          <p>Your teacher checks your work and gives you marks and remarks.</p></div>
+          <p>Your work is checked and you get marks and remarks.</p></div>
         <div class="step"><div class="n">04</div><h3>Improve and resubmit</h3>
           <p>Read the feedback, fix your work, and submit it again.</p></div>
       </div>
@@ -1032,32 +961,12 @@ const STUDENT_NAV = [
   {id:'practicals', label:'My practical', href:'#/student/practicals', icon:'send'},
   {id:'feedback', label:'Marks', href:'#/student/feedback', icon:'check'}
 ];
-const TEACHER_NAV = [
-  {id:'dashboard', label:'Dashboard', href:'#/teacher', icon:'grid'},
-  {id:'queue', label:'Submission queue', href:'#/teacher/queue', icon:'inbox'},
-  {id:'students', label:'Students', href:'#/teacher/students', icon:'users'},
-  {id:'lessons', label:'Lessons', href:'#/teacher/lessons', icon:'book'}
-];
-const ADMIN_NAV = [
-  {id:'overview', label:'Overview', href:'#/admin', icon:'grid'},
-  {id:'students', label:'Students', href:'#/admin/students', icon:'users'},
-  {id:'teachers', label:'Teachers', href:'#/admin/teachers', icon:'users'},
-  {id:'settings', label:'Settings', href:'#/admin/settings', icon:'gear'}
-];
 function studentUser(){
   const me = store.get('tp_student', null);
   if(!me) return `<a class="btn sm" href="#/student/practicals">Add your name</a>`;
   return `<div class="pnav-user"><span class="avatar">${esc(me.name.trim().charAt(0).toUpperCase() || 'S')}</span>
     <span class="who"><b>${esc(me.name)}</b><span class="mono">${esc(me.repo)}</span></span></div>`;
 }
-function staffUser(){
-  return isStaff()
-    ? `<div class="pnav-user"><span class="avatar">T</span>
-       <span class="who"><b>Teacher / Admin</b><span>Signed in with GitHub</span></span></div>
-       <button class="btn ghost sm" onclick="staffLogout()">Sign out</button>`
-    : `<button class="btn sm" onclick="openTokenModal()">Sign in</button>`;
-}
-function staffLogout(){ sessionStorage.removeItem('adminToken'); flash('Signed out.', 'good'); render(); }
 
 /* ================= STUDENT PORTAL ================= */
 async function viewStudent(app, page, arg){
@@ -1097,15 +1006,15 @@ async function studentDashboard(el){
         <a class="btn lg" href="#/student/lesson/${list.length - 1}">Start today's lesson →</a>
         <a class="btn ghost" href="#/student/lessons">All lessons</a>
       </div></div>`
-    : `<div class="empty" style="margin-top:36px"><b>No lessons yet</b>New lessons will appear here as soon as the teacher publishes them.</div>`}
+    : `<div class="empty" style="margin-top:36px"><b>No lessons yet</b>New lessons will appear here as soon as they are published.</div>`}
     <div class="progress-line stu-rise" style="--i:2">
       <b>${doneCount} of ${list.length} lessons done</b>
       <div class="bar"><i style="width:${pct}%"></i></div><span>${pct}%</span>
     </div>
     <div class="quick">
       <a class="stu-rise" style="--i:3" href="#/student/lessons"><span class="no">01</span><b>Lessons</b><p>Every lesson, with code and live output.</p></a>
-      <a class="stu-rise" style="--i:4" href="#/student/practicals"><span class="no">02</span><b>My practical</b><p>Upload your work and send it to the teacher.</p></a>
-      <a class="stu-rise" style="--i:5" href="#/student/feedback"><span class="no">03</span><b>Marks</b><p>See your marks and the teacher's remarks.</p></a>
+      <a class="stu-rise" style="--i:4" href="#/student/practicals"><span class="no">02</span><b>My practical</b><p>Upload your work and submit it.</p></a>
+      <a class="stu-rise" style="--i:5" href="#/student/feedback"><span class="no">03</span><b>Marks</b><p>See your marks and remarks.</p></a>
     </div>
     ${!me ? `<div class="stu-panel stu-rise" style="--i:6;margin-top:36px"><h3>Add your name and GitHub repo</h3>
       <p class="hint">You need this to submit practicals and see your marks. It is saved only in your browser.</p>
@@ -1184,7 +1093,7 @@ async function studentPracticals(el){
     <div class="steps3 stu-rise" style="--i:1">
       <div class="step ${!me ? 'on' : ''}"><div class="n">01</div><h3>Connect your repo</h3><p>Add your name and GitHub repo below.</p></div>
       <div class="step ${me ? 'on' : ''}"><div class="n">02</div><h3>Check your file</h3><p>Open your file and see its live output.</p></div>
-      <div class="step"><div class="n">03</div><h3>Submit</h3><p>Send it to your teacher in one tap.</p></div>
+      <div class="step"><div class="n">03</div><h3>Submit</h3><p>Submit it in one tap.</p></div>
     </div>
     <div class="stu-panel stu-rise" style="--i:2"><h3>Step 1 — your details</h3>
       <p class="hint">Saved only in your browser. Your code stays in your own GitHub repo.</p>
@@ -1207,7 +1116,7 @@ function renderMySubs(){
   const box = $('#mySubs'); if(!box) return;
   box.innerHTML = subs.length ? `<div class="stu-panel"><h3>Submitted by you</h3>
     <div class="marks-list" style="margin-top:8px">${subs.slice().reverse().map(s => `<div class="mark-row">
-      <b>${esc(pretty(s.path.split('/').pop()))}</b><span class="done-badge">Sent to teacher</span>
+      <b>${esc(pretty(s.path.split('/').pop()))}</b><span class="done-badge">Submitted</span>
       <span class="when">${esc(s.when)}</span></div>`).join('')}</div></div>` : '';
 }
 async function browseRepo(el, repo, path, onFile){
@@ -1242,8 +1151,8 @@ async function openMyFile(me, item){
     <p class="stu-sub">Check the output. If it looks right, submit it.</p></div>
     <div id="myWsInner"></div>
     <div class="row" style="margin-top:14px">
-      <button class="btn lg" id="submitBtn">Submit to teacher →</button>
-      <span class="hint">A GitHub issue will open — press Submit there so your teacher is notified.</span>
+      <button class="btn lg" id="submitBtn">Submit practical →</button>
+      <span class="hint">A GitHub issue will open — press Submit there to send your submission.</span>
     </div>`;
   mountWorkspace($('#myWsInner'), {repo: me.repo, item, tall: true});
   box.scrollIntoView({behavior:'smooth'});
@@ -1264,7 +1173,7 @@ async function studentFeedback(el){
   await loadAll();
   const me = store.get('tp_student', null);
   const head = `<div class="stu-rise" style="--i:0"><span class="stu-eyebrow">Marks</span>
-    <h2 class="stu-h">Your marks. <em>Teacher's words.</em></h2></div>`;
+    <h2 class="stu-h">Your marks. <em>Your feedback.</em></h2></div>`;
   if(!me){
     el.innerHTML = head + `<div class="empty" style="margin-top:32px"><b>Connect your repo first</b>Your marks are linked to your repo. Save your name and repo on the My practical page.<br><a class="btn" href="#/student/practicals">Open practical page</a></div>`;
     return;
@@ -1284,289 +1193,12 @@ async function studentFeedback(el){
     </div>`).join('')}</div>
     <p class="hint" style="margin-top:18px">See "Changes requested"? Read the remark, fix your code, push it again, and resubmit from My practical.</p>`
     : `<div class="empty" style="margin-top:32px"><b>No marks yet</b>
-      Submit a practical, and your marks will appear here once your teacher checks it.
+      Submit a practical, and your marks will appear here once your work is checked.
       <br><a class="btn" href="#/student/practicals">Submit a practical</a></div>`);
 }
 
-/* ================= TEACHER PORTAL ================= */
-async function viewTeacher(app, page, arg){
-  const titles = {dashboard:'Dashboard', queue:'Submission queue', students:'Students',
-    student:'Student practical', lessons:'Lessons', lesson:'Lesson workspace'};
-  app.innerHTML = shell({role:'Teacher', title:titles[page] || 'Teacher', nav:TEACHER_NAV,
-    active: page === 'student' ? 'students' : page === 'lesson' ? 'lessons' : page,
-    user:staffUser(), content: skel(3)});
-  const el = $('#page');
-  try{
-    if(page === 'lessons') return studentLessons(el);
-    if(page === 'lesson') return lessonWorkspace(el, +arg, '#/teacher');
-    if(!isStaff()){ el.innerHTML = staffGate('Teacher'); return; }
-    if(page === 'dashboard') await teacherDashboard(el);
-    else if(page === 'queue') await teacherQueue(el);
-    else if(page === 'students') await teacherStudents(el);
-    else if(page === 'student') await teacherStudent(el, +arg);
-  }catch(e){ el.innerHTML = errBox(e); }
-}
-async function teacherDashboard(el){
-  const [list] = await Promise.all([loadLessons(), loadAll()]);
-  const graded = evaluations.filter(e => e.status === 'Graded').length;
-  const changes = evaluations.filter(e => e.status === 'Changes requested').length;
-  el.innerHTML = `
-    <div class="page-head"><h2>Teacher dashboard</h2>
-      <p>Your class at a glance. Open the queue to check student work.</p></div>
-    <div class="stat-grid">
-      <div class="stat"><b>${students.length}</b><span>Students</span></div>
-      <div class="stat"><b>${list.length}</b><span>Lessons</span></div>
-      <div class="stat"><b>${evaluations.length}</b><span>Evaluations</span></div>
-      <div class="stat"><b>${changes}</b><span>Changes requested</span></div>
-    </div>
-    <div class="row">
-      <a class="btn" href="#/teacher/queue">Open submission queue</a>
-      <a class="btn ghost" href="#/teacher/students">View students</a>
-      <a class="btn ghost" href="#/admin/students">Add a student</a>
-    </div>
-    ${students.length === 0 ? `<div class="empty" style="margin-top:22px"><b>No students yet</b>
-      Add the first student from the admin panel, and they will appear here.
-      <br><a class="btn" href="#/admin/students">Go to Admin</a></div>` : ''}`;
-}
-function studentRows(list, base){
-  return list.length ? `<table><thead><tr><th>Student</th><th>Repo</th><th>Evaluations</th><th></th></tr></thead>
-    <tbody>${list.map((s, i) => {
-      const evs = evaluations.filter(e => e.studentRepo === s.repo);
-      const last = evs[evs.length - 1];
-      return `<tr><td><b>${esc(s.name)}</b></td><td class="mono">${esc(s.repo)}</td>
-        <td>${evs.length}${last ? ` · <span class="badge ${last.status === 'Graded' ? 'ok' : 'warn'}">${esc(last.status)}${last.marks !== '' ? ' ' + esc(last.marks) + '/10' : ''}</span>` : ''}</td>
-        <td style="text-align:right"><a class="btn soft sm" href="${base}/student/${i}">Check practical</a></td></tr>`;
-    }).join('')}</tbody></table>`
-    : `<div class="empty"><b>No students yet</b>Add students from the admin panel.
-       <br><a class="btn" href="#/admin/students">Go to Admin</a></div>`;
-}
-async function teacherQueue(el){
-  await loadAll();
-  el.innerHTML = `
-    <div class="page-head"><h2>Submission queue</h2>
-      <p>Open a student's practical to see the code and output, then give marks. Students who have not been checked yet are at the top.</p></div>
-    ${studentRows([...students].sort((a,b) =>
-      evaluations.filter(e => e.studentRepo === a.repo).length -
-      evaluations.filter(e => e.studentRepo === b.repo).length), '#/teacher')}`;
-}
-async function teacherStudents(el){
-  await loadAll();
-  el.innerHTML = `
-    <div class="page-head"><h2>Students</h2><p>Open a student to see their practicals, code, and live output.</p></div>
-    <div class="toolbar"><input class="search" id="stuSearch" type="search" placeholder="Search students…"></div>
-    <div id="stuTable"></div>`;
-  const draw = () => {
-    const q = $('#stuSearch').value.trim().toLowerCase();
-    $('#stuTable').innerHTML = studentRows(
-      students.filter(s => !q || (s.name + s.repo).toLowerCase().includes(q)), '#/teacher');
-  };
-  $('#stuSearch').oninput = draw; draw();
-}
-async function teacherStudent(el, idx){
-  await loadAll();
-  const s = students[idx];
-  if(!s){ el.innerHTML = `<div class="empty"><b>This student was not found</b><a class="btn" href="#/teacher/students">Back to students</a></div>`; return; }
-  el.innerHTML = `
-    <div class="crumbs"><button onclick="location.hash='#/teacher/students'">Students</button> / <span>${esc(s.name)}</span></div>
-    <div class="page-head"><h2>${esc(s.name)} — practicals</h2><p class="mono">${esc(s.repo)}</p></div>
-    <div id="stuFiles">${skel(2)}</div>
-    <div id="stuWs" style="margin-top:18px"></div>`;
-  browseRepo($('#stuFiles'), s.repo, '', item => teacherOpenFile(s, item));
-}
-async function teacherOpenFile(s, item){
-  const ev = evalFor(s.repo, item.path);
-  const box = $('#stuWs');
-  box.innerHTML = `
-    <div class="page-head"><h2>${esc(s.name)} — ${esc(pretty(item.name))}</h2>
-      <p>Check the code and output, then give marks and a remark below.</p></div>
-    <div id="stuWsInner"></div>
-    <div class="panel" style="margin-top:18px"><h3>Evaluation</h3>
-      <div class="row">
-        <div><label>Marks (out of 10)</label>
-          <input id="evMarks" type="number" min="0" max="10" step="0.5" style="width:130px" value="${esc(ev?.marks ?? '')}"></div>
-        <div><label>Status</label>
-          <select id="evStatus">
-            <option ${ev?.status === 'Graded' ? 'selected' : ''}>Graded</option>
-            <option ${!ev || ev.status === 'Changes requested' ? 'selected' : ''}>Changes requested</option>
-          </select></div>
-      </div>
-      <label style="margin-top:14px">Remark — what to fix, and how</label>
-      <textarea id="evRemark" placeholder="e.g. Make the header title bigger, add your name in the footer, add alt text to the image…">${esc(ev?.remark || '')}</textarea>
-      <div class="row" style="margin-top:14px">
-        <button class="btn" id="evSave">Save</button>
-        <button class="btn ghost" id="evIssue">Send via GitHub issue</button>
-        <button class="btn ghost" id="evCopy">Copy remark (WhatsApp)</button>
-      </div>
-      <p class="hint" style="margin-top:12px">Saving adds the marks to <span class="mono">evaluations.json</span> in the class repo —
-      the student can then see them in their portal. Sending a GitHub issue also notifies the student.</p>
-      ${ev ? `<p class="hint">Previously saved: ${esc(ev.status)}${ev.marks !== '' ? ', ' + esc(ev.marks) + '/10' : ''} — ${esc(ev.when || '')}</p>` : ''}
-    </div>`;
-  mountWorkspace($('#stuWsInner'), {repo: s.repo, item, tall: true});
-  box.scrollIntoView({behavior:'smooth'});
-  const collect = () => ({ studentRepo: s.repo, studentName: s.name, path: item.path,
-    marks: $('#evMarks').value, status: $('#evStatus').value,
-    remark: $('#evRemark').value.trim(), when: new Date().toLocaleString('en-IN') });
-  $('#evSave').onclick = async ev2 => {
-    const btn = ev2.target; btn.disabled = true; btn.textContent = 'Saving…';
-    const rec = collect();
-    const next = evaluations.filter(e => !(e.studentRepo === rec.studentRepo && e.path === rec.path));
-    next.push(rec);
-    try{
-      await saveJsonFile(CONFIG.evaluationsFile, next, `Evaluation: ${s.name} — ${item.path}`);
-      evaluations = next;
-      flash('Marks and remark saved. The student can now see them.', 'good');
-    }catch(e){
-      flash('Could not save: ' + e.message + ' Copy the remark and send it on WhatsApp or as a GitHub issue.', 'bad');
-    }
-    render();
-  };
-  const remarkText = () => {
-    const r = collect();
-    return `Practical review: ${r.path}\nStatus: ${r.status}` +
-      (r.marks !== '' ? `\nMarks: ${r.marks}/10` : '') +
-      `\n\nRemark:\n${r.remark}\n\nFix the code, push again, then reply here.`;
-  };
-  $('#evIssue').onclick = () => window.open(
-    `https://github.com/${s.repo}/issues/new?title=${encodeURIComponent('Practical review: ' + item.path)}&body=${encodeURIComponent(remarkText())}`, '_blank');
-  $('#evCopy').onclick = ev2 => { navigator.clipboard.writeText(remarkText()); ev2.target.textContent = 'Copied'; };
-}
 </script>
 <script>
-/* ================= ADMIN PORTAL ================= */
-async function viewAdmin(app, page){
-  const titles = {overview:'Overview', students:'Students', teachers:'Teachers', settings:'Settings'};
-  app.innerHTML = shell({role:'Admin', title:titles[page] || 'Admin', nav:ADMIN_NAV,
-    active:page, user:staffUser(), content: skel(3)});
-  const el = $('#page');
-  try{
-    if(!isStaff()){ el.innerHTML = staffGate('Admin'); return; }
-    if(page === 'overview') await adminOverview(el);
-    else if(page === 'students') await peopleAdmin(el, 'students');
-    else if(page === 'teachers') await peopleAdmin(el, 'teachers');
-    else if(page === 'settings') adminSettings(el);
-  }catch(e){ el.innerHTML = errBox(e); }
-}
-async function adminOverview(el){
-  const [list] = await Promise.all([loadLessons(), loadAll()]);
-  el.innerHTML = `
-    <div class="page-head"><h2>Class overview</h2>
-      <p>Changes you make here are what teachers and students see.</p></div>
-    <div class="stat-grid">
-      <div class="stat"><b>${students.length}</b><span>Students</span></div>
-      <div class="stat"><b>${teachers.length}</b><span>Teachers</span></div>
-      <div class="stat"><b>${list.length}</b><span>Lessons</span></div>
-      <div class="stat"><b>${evaluations.length}</b><span>Evaluations</span></div>
-    </div>
-    <div class="panel"><h3>Where the data lives</h3>
-      <table><tbody>
-        <tr><td>Lessons</td><td class="mono">${CONFIG.repo} / ${CONFIG.lessonPath}/</td></tr>
-        <tr><td>Students</td><td class="mono">${CONFIG.repo} / ${CONFIG.studentsFile}</td></tr>
-        <tr><td>Teachers</td><td class="mono">${CONFIG.repo} / ${CONFIG.teachersFile}</td></tr>
-        <tr><td>Evaluations</td><td class="mono">${CONFIG.repo} / ${CONFIG.evaluationsFile}</td></tr>
-      </tbody></table>
-      <p class="hint" style="margin-top:12px">Only a token with write access to the class repo can make changes. GitHub blocks all other changes.</p></div>
-    <div class="row">
-      <a class="btn" href="#/admin/students">Manage students</a>
-      <a class="btn ghost" href="#/teacher/queue">View teacher queue</a>
-    </div>`;
-}
-async function peopleAdmin(el, kind){
-  await loadAll();
-  const isStu = kind === 'students';
-  const list = isStu ? students : teachers;
-  const file = isStu ? CONFIG.studentsFile : CONFIG.teachersFile;
-  const label = isStu ? 'Student' : 'Teacher';
-  el.innerHTML = `
-    <div class="page-head"><h2>${label}s</h2>
-      <p>${isStu ? 'New students appear in the teacher queue right away.' : 'The teacher list is kept as a class record.'}
-      This list is saved in <span class="mono">${file}</span> in the class repo.</p></div>
-    <div class="panel"><h3>Add ${label.toLowerCase()}</h3>
-      <div class="row" style="margin-top:10px">
-        <div style="flex:1;min-width:170px"><label>Name</label>
-          <input id="pName" style="width:100%" placeholder="e.g. ${isStu ? 'Rahul' : 'Jeel'}"></div>
-        <div style="flex:2;min-width:230px"><label>GitHub repo (owner/repo)</label>
-          <input id="pRepo" style="width:100%" placeholder="e.g. ${isStu ? 'rahul123/my-practical' : 'jeel09-jeel/WEB_DEVELOPMENT'}"></div>
-        <button class="btn" id="pAdd">Add ${label.toLowerCase()}</button>
-      </div></div>
-    <div id="peopleTable"></div>`;
-  const draw = () => {
-    $('#peopleTable').innerHTML = list.length ? `
-      <table><thead><tr><th>Name</th><th>Repo</th><th style="text-align:right">Action</th></tr></thead>
-      <tbody>${list.map((p, i) => `<tr>
-        <td><b>${esc(p.name)}</b></td><td class="mono">${esc(p.repo)}</td>
-        <td style="text-align:right;white-space:nowrap">
-          <button class="btn ghost sm" data-edit="${i}">Edit</button>
-          <button class="btn danger sm" data-del="${i}">Remove</button>
-        </td></tr>`).join('')}</tbody></table>`
-      : `<div class="empty"><b>No ${label.toLowerCase()}s yet</b>Add the first ${label.toLowerCase()} above.</div>`;
-    $('#peopleTable').querySelectorAll('[data-del]').forEach(b => b.onclick = async () => {
-      const p = list[+b.dataset.del];
-      if(!confirm('Remove ' + p.name + ' from the list?')) return;
-      await persistPeople(kind, list.filter(x => x !== p), `Remove ${label.toLowerCase()}: ${p.name}`,
-        p.name + ' removed from the list.');
-    });
-    $('#peopleTable').querySelectorAll('[data-edit]').forEach(b => b.onclick = () => {
-      const p = list[+b.dataset.edit];
-      $('#pName').value = p.name; $('#pRepo').value = p.repo;
-      $('#pAdd').textContent = 'Save changes';
-      $('#pAdd').dataset.editing = p.repo;
-      $('#pName').focus();
-    });
-  };
-  draw();
-  $('#pAdd').onclick = async () => {
-    const name = $('#pName').value.trim();
-    const repo = $('#pRepo').value.trim().replace(/^https:\/\/github\.com\//,'').replace(/\/$/,'');
-    if(!name || !/^[^/\s]+\/[^/\s]+$/.test(repo)){ flash('Enter a name and a repo in owner/repo format.', 'bad'); render(); return; }
-    const editing = $('#pAdd').dataset.editing;
-    if(!editing && list.some(p => p.repo.toLowerCase() === repo.toLowerCase())){
-      flash('This ' + label.toLowerCase() + ' is already in the list.', 'bad'); render(); return;
-    }
-    const next = editing
-      ? list.map(p => p.repo === editing ? {name, repo} : p)
-      : [...list, {name, repo}];
-    await persistPeople(kind, next,
-      (editing ? 'Edit ' : 'Add ') + label.toLowerCase() + ': ' + name,
-      name + (editing ? ' updated.' : ' added to the class list.'));
-  };
-}
-async function persistPeople(kind, next, message, okText){
-  const file = kind === 'students' ? CONFIG.studentsFile : CONFIG.teachersFile;
-  try{
-    await saveJsonFile(file, next, message);
-    if(kind === 'students') students = next; else teachers = next;
-    flash(okText, 'good');
-  }catch(e){
-    flash('Could not save: ' + e.message + ' Check that your token can write to the class repo.', 'bad');
-  }
-  render();
-}
-function adminSettings(el){
-  el.innerHTML = `
-    <div class="page-head"><h2>Settings</h2><p>Class repo settings and sign-in.</p></div>
-    <div class="panel"><h3>Class repo</h3>
-      <table><tbody>
-        <tr><td>Repo</td><td class="mono">${CONFIG.repo}</td></tr>
-        <tr><td>Lessons folder</td><td class="mono">${CONFIG.lessonPath}/</td></tr>
-        <tr><td>Data files</td><td class="mono">${CONFIG.studentsFile}, ${CONFIG.teachersFile}, ${CONFIG.evaluationsFile}</td></tr>
-      </tbody></table>
-      <p class="hint" style="margin-top:12px">To use a different repo, change its name in <span class="mono">CONFIG</span> at the top of the site file. Lessons will then load from that repo.</p></div>
-    <div class="panel"><h3>Sign in</h3>
-      <p class="hint">${isStaff()
-        ? 'You are signed in with a GitHub token. It stays only in this browser tab and is removed when the tab closes.'
-        : 'You are not signed in. Sign in with a GitHub token to manage the class.'}</p>
-      <div class="row" style="margin-top:14px">
-        ${isStaff() ? '<button class="btn danger" onclick="staffLogout()">Sign out</button>'
-                    : '<button class="btn" onclick="openTokenModal()">Sign in with GitHub token</button>'}
-      </div></div>
-    <div class="panel"><h3>Portals</h3>
-      <div class="row">
-        <a class="btn ghost" href="#/student">Student portal</a>
-        <a class="btn ghost" href="#/teacher">Teacher portal</a>
-        <a class="btn ghost" href="#/">Landing page</a>
-      </div></div>`;
-}
-
 /* ================= ROUTER ================= */
 function render(){
   const hash = location.hash || '#/';
@@ -1574,8 +1206,10 @@ function render(){
   const app = $('#app');
   window.scrollTo(0, 0);
   if(parts[0] === 'student') viewStudent(app, parts[1] || 'dashboard', parts[2]);
-  else if(parts[0] === 'teacher') viewTeacher(app, parts[1] || 'dashboard', parts[2]);
-  else if(parts[0] === 'admin') viewAdmin(app, parts[1] || 'overview');
+  else if(parts[0] === 'teacher' || parts[0] === 'admin'){
+    flash('404 — that page is not available here. This site is for students.', 'bad');
+    viewLanding(app);
+  }
   else viewLanding(app);
   msg = null;
 }
