@@ -532,6 +532,88 @@ tbody tr:hover{background:#fdf3df}
 @media(max-width:900px){.content{padding-top:24px}.section{padding:64px 0 16px}.panel{padding:20px}}
 @media(max-width:640px){body{font-size:14px}.wrap,.lnav-in{padding-inline:18px}.cta{padding:40px 26px;border-radius:var(--r-lg)}.empty{padding:38px 20px}.stat b{font-size:27px}td{height:52px}.lfooter{padding-bottom:36px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}.skel{animation:none}}
+
+/* ---------- beautiful hero layer (ChatGPT prompt, 2026-12-18) ---------- */
+/* subtler texture + blue wash */
+.landing{background-image:radial-gradient(circle,rgba(20,33,61,.025) 1px,transparent 1.2px);background-size:32px 32px}
+.hero::before{background-image:radial-gradient(ellipse 55% 45% at 92% 0%,rgba(37,99,235,.055),transparent 70%),radial-gradient(ellipse 45% 42% at 4% 100%,rgba(37,99,235,.045),transparent 70%),radial-gradient(circle,rgba(37,99,235,.10) 1.2px,transparent 1.3px);background-size:auto,auto,30px 30px}
+/* nav hierarchy */
+.lnav-in{height:72px;gap:36px}
+.brand{font-size:18px}
+.lnav-links{gap:28px}
+.lnav-links a{font-size:14.5px;color:var(--muted)}
+.lnav .signin-group .btn{height:40px;padding:0 20px;font-size:14px;box-shadow:0 8px 18px -10px rgba(37,99,235,.55)}
+/* controlled whitespace + type */
+.landing .hero{padding:104px 0 118px}
+.hero-copy{max-width:900px}
+.hero h1{font-size:clamp(76px,6.1vw,88px);line-height:1.02;white-space:nowrap;margin-top:20px}
+.hero .sub{font-size:17.5px;line-height:1.7;max-width:600px;margin:26px auto 32px}
+.hero-note{margin-top:16px}
+/* buttons 48-52, cleaner shadows */
+.hero-ctas{gap:14px}
+.hero-ctas .btn.lg{height:52px;padding:0 30px;font-size:15.5px;justify-content:center;box-shadow:0 14px 28px -14px rgba(37,99,235,.65)}
+.hero-ctas .btn.lg:hover{box-shadow:0 18px 32px -14px rgba(37,99,235,.7)}
+.hero-ctas .btn.ghost.lg{box-shadow:0 10px 22px -16px rgba(20,33,61,.45)}
+.hero-ctas .btn.ghost.lg:hover{box-shadow:0 14px 26px -16px rgba(20,33,61,.5)}
+/* ticker 48-54 smooth */
+.marquee{height:52px;padding:0;display:flex;align-items:center;transform:rotate(-.4deg) scale(1.01)}
+.marquee-track{animation-duration:38s}
+.marquee span{font-size:16px;padding:0 24px}
+/* doodles: ~40% fewer, 11 visible, perimeter clusters, 3 prominent + tiny rest */
+.landing .hero-bg .fi-code,.landing .hero-bg .fi-term,.landing .hero-bg .fi-upload,
+.landing .hero-bg .bg-dot,.landing .hero-bg .bg-circle,
+.landing .hero-bg [data-bg-icon="braces"],.landing .hero-bg [data-bg-icon="git-branch"],
+.landing .hero-bg [data-bg-icon="cloud"],.landing .hero-bg [data-bg-icon="trophy"],
+.landing .hero-bg [data-bg-icon="brain"],.landing .hero-bg [data-bg-icon="rocket"],
+.landing .hero-bg [data-bg-icon="database"],.landing .hero-bg [data-bg-icon="puzzle"],
+.landing .hero-bg [data-bg-icon="pencil"],.landing .hero-bg [data-bg-icon="hash"],
+.landing .hero-bg [data-bg-icon="monitor"],.landing .hero-bg [data-bg-icon="bug"],
+.landing .hero-bg [data-bg-icon="keyboard"],.landing .hero-bg [data-bg-icon="git-commit"],
+.landing .hero-bg [data-bg-icon="check-small"],.landing .hero-bg [data-bg-icon="folder"],
+.landing .hero-bg [data-bg-icon="star-tiny-2"],.landing .hero-bg [data-bg-icon="star-tiny-3"]{display:none}
+.float-icon{box-shadow:0 16px 30px -18px rgba(20,33,61,.45)}
+.fi-book{left:5.5%;top:62px;width:64px;height:64px;--rot:-14deg}
+.fi-github{left:95%;top:84px;width:60px;height:60px;--rot:10deg;box-shadow:0 0 0 6px rgba(37,99,235,.08),0 18px 34px -16px rgba(37,99,235,.55)}
+.fi-check{left:94.5%;top:auto;bottom:60px;width:60px;height:60px;--rot:-8deg}
+.landing .hero-bg [data-bg-icon="lightbulb"]{--x:11.5%!important;--y:15%!important;--s:20px!important;--o:.55!important;--r:18deg!important}
+.landing .hero-bg [data-bg-icon="star"]{--x:3.8%!important;--y:50%!important;--s:18px!important;--o:.6!important;--r:24deg!important}
+.landing .hero-bg [data-bg-icon="laptop"]{--x:6%!important;--y:87%!important;--s:34px!important;--o:.6!important;--r:-12deg!important;filter:drop-shadow(0 0 10px rgba(37,99,235,.35))}
+.landing .hero-bg [data-bg-icon="code-file"]{--x:88.5%!important;--y:13%!important;--s:22px!important;--o:.6!important;--r:-16deg;filter:drop-shadow(0 0 8px rgba(37,99,235,.3))}
+.landing .hero-bg [data-bg-icon="graduation-cap"]{--x:89.5%!important;--y:85%!important;--s:42px!important;--o:.5!important;--r:12deg!important}
+.landing .hero-bg [data-bg-icon="sparkles"]{--x:96.5%!important;--y:52%!important;--s:18px!important;--o:.55!important;--r:20deg!important}
+.landing .hero-bg [data-bg-icon="star-tiny-1"]{--x:15%!important;--y:83%!important;--s:13px!important;--o:.55!important;--r:15deg!important}
+.landing .hero-bg [data-bg-icon="cursor"]{--x:84%!important;--y:92%!important;--s:20px!important;--o:.5!important;--r:-18deg!important}
+@media(max-width:1020px){
+  .landing .hero{padding:88px 0 100px}
+  .fi-book{left:7%}.fi-github{left:93.5%}.fi-check{left:92.5%}
+}
+@media(max-width:680px){
+  .lnav-in{height:64px;gap:16px}
+  .brand{font-size:16px}
+  .lnav-links{display:none}
+  .signin-group{margin-left:auto}
+  .lnav .signin-group .btn{height:38px;padding:0 16px;font-size:13.5px}
+  .landing .hero{padding:72px 0 86px}
+  .hero h1{font-size:clamp(43px,12vw,48px);line-height:1.08;white-space:normal;margin-top:16px}
+  .hero h1 .w{display:block;margin:0}
+  .hero .sub{font-size:16px;line-height:1.65;max-width:330px;margin:22px auto 28px}
+  .hero-ctas{flex-direction:column;align-items:center;gap:12px}
+  .hero-ctas .btn.lg{width:min(310px,100%);height:50px;padding:0 24px}
+  .marquee{height:44px}
+  .marquee span{font-size:14.5px;padding:0 18px}
+  /* mobile doodles: 9 visible, perimeter */
+  .fi-book{left:10.5%;top:14px;width:52px;height:52px;--rot:-16deg}
+  .fi-github{left:90%;top:26px;width:48px;height:48px;--rot:12deg}
+  .fi-github svg{width:28px;height:28px}
+  .fi-check{left:88%;top:auto;bottom:32px;width:50px;height:50px;--rot:-10deg}
+  .landing .hero-bg [data-bg-icon="cursor"],.landing .hero-bg [data-bg-icon="star-tiny-1"]{display:none}
+  .landing .hero-bg .bg-icon.m-keep[data-bg-icon="lightbulb"]{--mx:7%!important;--my:27%!important;--ms:18px!important}
+  .landing .hero-bg .bg-icon.m-keep[data-bg-icon="star"]{--mx:93.5%!important;--my:33%!important;--ms:15px!important}
+  .landing .hero-bg .bg-icon.m-keep[data-bg-icon="laptop"]{--mx:8%!important;--my:89%!important;--ms:28px!important}
+  .landing .hero-bg .bg-icon.m-keep[data-bg-icon="code-file"]{--mx:76%!important;--my:5%!important;--ms:19px!important}
+  .landing .hero-bg .bg-icon.m-keep[data-bg-icon="graduation-cap"]{display:none}
+  .landing .hero-bg .bg-icon[data-bg-icon="sparkles"]{display:block;left:31%;top:4.5%;width:16px;height:16px;opacity:.5}
+}
 </style>
 </head>
 <body>
